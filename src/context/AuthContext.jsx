@@ -1,53 +1,51 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { authApi } from "../api/auth.js";
-import { setUnauthorizedHandler } from "../api/client.js";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import * as authApi from "../api/authApi";
+import {
+  getToken, getStoredUser, saveSession, clearSession, isTokenExpired,
+} from "../utils/storage";
 
-const AuthContext = createContext(null);
+export const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const stored = localStorage.getItem("user");
-    return stored ? JSON.parse(stored) : null;
-  });
-  const [ready, setReady] = useState(true);
-
-  const logout = useCallback(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setUser(null);
-  }, []);
-
-  // Whenever the API client sees a 401, force a logout so stale/expired
-  // tokens don't leave the UI in a half-authenticated state.
-  useEffect(() => {
-    setUnauthorizedHandler(logout);
-  }, [logout]);
-
-  function persistSession(data) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    setUser(data.user);
-  }
-
-  async function login(credentials) {
-    const data = await authApi.login(credentials);
-    persistSession(data);
-    return data;
-  }
-
-  async function register(payload) {
-    const data = await authApi.register(payload);
-    persistSession(data);
-    return data;
-  }
-
-  return (
-    <AuthContext.Provider value={{ user, ready, login, register, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+// Restore a saved session on refresh, but only if the token has not expired.
+function restoreSession() {
+  const token = getToken();
+  const user = getStoredUser();
+  if (token && user && !isTokenExpired(token)) return { token, user };
+  clearSession();
+  return { token: null, user: null };
 }
 
-export function useAuth() {
-  return useContext(AuthContext);
+export function AuthProvider({ children }) {
+  const [session, setSession] = useState(restoreSession);
+
+  const login = useCallback(async (email, password) => {
+    const { user, token } = await authApi.login(email, password);
+    saveSession(token, user);
+    setSession({ token, user });
+    return user;
+  }, []);
+
+  const logout = useCallback(() => {
+    clearSession();
+    setSession({ token: null, user: null });
+  }, []);
+
+  // api.js fires this when the server rejects the token (401).
+  useEffect(() => {
+    window.addEventListener("auth:logout", logout);
+    return () => window.removeEventListener("auth:logout", logout);
+  }, [logout]);
+
+  const value = useMemo(
+    () => ({
+      user: session.user,
+      token: session.token,
+      isAuthenticated: Boolean(session.token),
+      login,
+      logout,
+    }),
+    [session, login, logout]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

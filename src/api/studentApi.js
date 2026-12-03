@@ -1,0 +1,22 @@
+import api from "./api";
+
+// Every function returns the unwrapped `data` from { success, message, data }.
+export const getStudents = async () => (await api.get("/students")).data.data;
+
+export const searchStudents = async (keyword) =>
+  (await api.get("/students/search", { params: { keyword } })).data.data;
+
+export const getStudentsByClass = async (classId) =>
+  (await api.get(`/students/class/${classId}`)).data.data;
+
+export const getStudent = async (id) => (await api.get(`/students/${id}`)).data.data;
+
+// body: { firstName, lastName, gender, dateOfBirth, admissionNumber, classId, email }
+export const createStudent = async (body) => (await api.post("/students", body)).data.data;
+
+// body: any of { firstName, lastName, gender, dateOfBirth, classId }
+export const updateStudent = async (id, body) => (await api.put(`/students/${id}`, body)).data.data;
+
+export const deleteStudent = async (id) => {
+  await api.delete(`/students/${id}`);
+};

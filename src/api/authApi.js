@@ -1,9 +1,7 @@
-
 import api from "./api";
 
-// Send login details to the backend
-export const loginUser = async (credentials) => {
-  const response = await api.post("/auth/login", credentials);
-
-  return response.data;
-};
+// Resolves to { user, token } (the backend wraps it in { success, message, data }).
+export async function login(email, password) {
+  const response = await api.post("/auth/login", { email, password });
+  return response.data.data;
+}

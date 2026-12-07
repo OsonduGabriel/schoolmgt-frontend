@@ -1,7 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 import * as authApi from "../api/authApi";
 import {
-  getToken, getStoredUser, saveSession, clearSession, isTokenExpired,
+  getToken, getStoredUser, getStoredSchool, saveSession, clearSession, isTokenExpired,
 } from "../utils/storage";
 
 export const AuthContext = createContext(null);
@@ -10,27 +10,29 @@ export const AuthContext = createContext(null);
 function restoreSession() {
   const token = getToken();
   const user = getStoredUser();
-  if (token && user && !isTokenExpired(token)) return { token, user };
+  if (token && user && !isTokenExpired(token)) {
+    return { token, user, school: getStoredSchool() };
+  }
   clearSession();
-  return { token: null, user: null };
+  return { token: null, user: null, school: null };
 }
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(restoreSession);
 
   const login = useCallback(async (email, password) => {
-    const { user, token } = await authApi.login(email, password);
-    saveSession(token, user);
-    setSession({ token, user });
+    const { user, token, school } = await authApi.login(email, password);
+    saveSession(token, user, school);
+    setSession({ token, user, school: school || null });
     return user;
   }, []);
 
   const logout = useCallback(() => {
     clearSession();
-    setSession({ token: null, user: null });
+    setSession({ token: null, user: null, school: null });
   }, []);
 
-  // api.js fires this when the server rejects the token (401).
+  // api.js fires this when the server rejects the token (401) or the school is suspended (403).
   useEffect(() => {
     window.addEventListener("auth:logout", logout);
     return () => window.removeEventListener("auth:logout", logout);
@@ -39,6 +41,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(
     () => ({
       user: session.user,
+      school: session.school, // { id, name, code } or null (super admin)
       token: session.token,
       isAuthenticated: Boolean(session.token),
       login,

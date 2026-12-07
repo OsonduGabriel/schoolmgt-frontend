@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createStudent, updateStudent } from "../../../api/studentApi";
+import { createStudent, createStudentWithAccount, updateStudent } from "../../../api/studentApi";
 import { getErrorMessage } from "../../../api/api";
 import { classLabel } from "../../../api/classApi";
 import Modal from "./Modal";
@@ -17,6 +17,8 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
   );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // Add mode: create the student's login together with the student (recommended)
+  const [createLogin, setCreateLogin] = useState(true);
 
   const set = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -35,18 +37,26 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
     setSaving(true);
     setError("");
     try {
-      const saved = isEdit
-        ? await updateStudent(student.id, {
-            firstName: form.firstName.trim(), lastName: form.lastName.trim(),
-            gender: form.gender, dateOfBirth: form.dateOfBirth, classId: form.classId,
-          })
-        : await createStudent({
-            firstName: form.firstName.trim(), lastName: form.lastName.trim(),
-            gender: form.gender, dateOfBirth: form.dateOfBirth,
-            admissionNumber: form.admissionNumber.trim(), email: form.email.trim(),
-            classId: form.classId,
-          });
-      onSaved(saved, isEdit);
+      if (isEdit) {
+        const saved = await updateStudent(student.id, {
+          firstName: form.firstName.trim(), lastName: form.lastName.trim(),
+          gender: form.gender, dateOfBirth: form.dateOfBirth, classId: form.classId,
+        });
+        return onSaved(saved, true, null);
+      }
+      const body = {
+        firstName: form.firstName.trim(), lastName: form.lastName.trim(),
+        gender: form.gender, dateOfBirth: form.dateOfBirth,
+        admissionNumber: form.admissionNumber.trim(), email: form.email.trim(),
+        classId: form.classId,
+      };
+      if (createLogin) {
+        // student + login in one all-or-nothing request
+        const { student: saved, account } = await createStudentWithAccount(body);
+        onSaved(saved, false, account);
+      } else {
+        onSaved(await createStudent(body), false, null);
+      }
     } catch (err) {
       setError(getErrorMessage(err));
       setSaving(false);
@@ -76,6 +86,12 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
             {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
           </select>
         </label>
+        {!isEdit && (
+          <label className="span2 check">
+            <input type="checkbox" checked={createLogin} onChange={(e) => setCreateLogin(e.target.checked)} />
+            Also create a login so this student can sign in (the email above is the login)
+          </label>
+        )}
         <p className="form-error span2" role="alert">{error}</p>
         <div className="span2 actions">
           <button type="button" className="btn btn--outline" onClick={onClose}>Cancel</button>

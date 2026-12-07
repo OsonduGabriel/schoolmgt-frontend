@@ -3,6 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 import { getErrorMessage } from "../../api/api";
 import { homeFor } from "../../utils/roles";
+import { takeFlash } from "../../utils/storage";
 
 export default function Login() {
   const { login, isAuthenticated, user } = useAuth();
@@ -12,6 +13,8 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // Why the previous session ended (expired, school suspended...), shown once
+  const [flash] = useState(takeFlash);
 
   if (isAuthenticated) return <Navigate to={homeFor(user.role)} replace />;
 
@@ -67,6 +70,7 @@ export default function Login() {
           <input id="password" type="password" autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)} placeholder="Your password" />
 
+          {flash && !error && <p className="notice" role="status">{flash}</p>}
           <p className="form-error" role="alert" aria-live="polite">{error}</p>
 
           <button className="btn btn--primary" type="submit" disabled={submitting}>

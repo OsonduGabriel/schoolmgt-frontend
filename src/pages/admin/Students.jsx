@@ -5,6 +5,7 @@ import { getErrorMessage } from "../../api/api";
 import StudentForm from "./students/StudentForm";
 import StudentDetails from "./students/StudentDetails";
 import ConfirmDelete from "./students/ConfirmDelete";
+import CredentialsModal from "../../components/CredentialsModal";
 
 const PAGE_SIZE = 10;
 
@@ -56,10 +57,21 @@ export default function Students() {
   const flash = (msg) => { setNotice(msg); setTimeout(() => setNotice(""), 3500); };
   const close = () => setModal(null);
 
-  function onSaved(saved, wasEdit) {
+  function onSaved(saved, wasEdit, account) {
     setStudents((list) => wasEdit ? list.map((s) => (s.id === saved.id ? saved : s)) : [saved, ...list]);
+    if (account?.temporaryPassword) {
+      // the generated password exists only in this response: show it now
+      setModal({ type: "credentials", student: saved, account, title: "Student added" });
+      return;
+    }
     close();
     flash(wasEdit ? "Student updated." : "Student added.");
+  }
+
+  // "Create login" from the details dialog, for a student that has no login yet
+  function onAccountCreated({ student, account }) {
+    setStudents((list) => list.map((s) => (s.id === student.id ? student : s)));
+    setModal({ type: "credentials", student, account, title: "Login created" });
   }
   function onDeleted(id) {
     setStudents((list) => list.filter((s) => s.id !== id));
@@ -128,7 +140,15 @@ export default function Students() {
 
       {modal?.type === "add" && <StudentForm classes={classes} onClose={close} onSaved={onSaved} />}
       {modal?.type === "edit" && <StudentForm student={modal.student} classes={classes} onClose={close} onSaved={onSaved} />}
-      {modal?.type === "view" && <StudentDetails student={modal.student} classObj={classById[modal.student.classId]} onClose={close} />}
+      {modal?.type === "view" && (
+        <StudentDetails student={modal.student} classObj={classById[modal.student.classId]} onClose={close}
+          onAccountCreated={onAccountCreated} />
+      )}
+      {modal?.type === "credentials" && (
+        <CredentialsModal title={modal.title} name={`${modal.student.firstName} ${modal.student.lastName}`}
+          email={modal.account.email} password={modal.account.temporaryPassword}
+          onClose={() => { close(); flash("Student login ready."); }} />
+      )}
       {modal?.type === "delete" && <ConfirmDelete student={modal.student} onClose={close} onDeleted={onDeleted} />}
     </div>
   );

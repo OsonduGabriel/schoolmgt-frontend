@@ -3,11 +3,25 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import useAuth from "./hooks/useAuth";
 import { ROLES, homeFor } from "./utils/roles";
 import Login from "./pages/auth/Login";
+import ChangePassword from "./pages/common/ChangePassword";
+
+import SuperLayout from "./components/SuperLayout";
+import Schools from "./pages/super/Schools";
+import SchoolDetail from "./pages/super/SchoolDetail";
+
 import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Students from "./pages/admin/Students";
+import AdminAttendance from "./pages/admin/Attendance";
+import Users from "./pages/admin/Users";
+
+import TeacherLayout from "./components/TeacherLayout";
 import TeacherDashboard from "./pages/teacher/Dashboard";
+import TeacherAttendance from "./pages/teacher/Attendance";
+
+import StudentLayout from "./components/StudentLayout";
 import StudentDashboard from "./pages/student/Dashboard";
+import StudentAttendance from "./pages/student/Attendance";
 
 function RootRedirect() {
   const { isAuthenticated, user } = useAuth();
@@ -20,17 +34,40 @@ export default function App() {
       <Route path="/" element={<RootRedirect />} />
       <Route path="/login" element={<Login />} />
 
+      {/* Platform owner: manages schools and their admins */}
+      <Route element={<ProtectedRoute allowedRoles={[ROLES.SUPER_ADMIN]} />}>
+        <Route path="/super" element={<SuperLayout />}>
+          <Route index element={<Schools />} />
+          <Route path="schools/:id" element={<SchoolDetail />} />
+          <Route path="password" element={<ChangePassword />} />
+        </Route>
+      </Route>
+
+      {/* School admin: everything inside their own school */}
       <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="students" element={<Students />} />
+          <Route path="attendance" element={<AdminAttendance />} />
+          <Route path="users" element={<Users />} />
+          <Route path="password" element={<ChangePassword />} />
         </Route>
       </Route>
+
       <Route element={<ProtectedRoute allowedRoles={[ROLES.TEACHER]} />}>
-        <Route path="/teacher/*" element={<TeacherDashboard />} />
+        <Route path="/teacher" element={<TeacherLayout />}>
+          <Route index element={<TeacherDashboard />} />
+          <Route path="attendance" element={<TeacherAttendance />} />
+          <Route path="password" element={<ChangePassword />} />
+        </Route>
       </Route>
+
       <Route element={<ProtectedRoute allowedRoles={[ROLES.STUDENT]} />}>
-        <Route path="/student/*" element={<StudentDashboard />} />
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<StudentDashboard />} />
+          <Route path="attendance" element={<StudentAttendance />} />
+          <Route path="password" element={<ChangePassword />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<RootRedirect />} />

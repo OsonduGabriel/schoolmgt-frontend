@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { createStudent, createStudentWithAccount, updateStudent } from "../../../api/studentApi";
 import { getErrorMessage } from "../../../api/api";
 import { classLabel } from "../../../api/classApi";
@@ -85,6 +86,7 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
             <option value="">Select class</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
           </select>
+          {classes.length === 0 && (<small className="hint">No classes yet. <Link to="/admin/classes">Create a class first</Link>, then come back.</small>)}
         </label>
         {!isEdit && (
           <label className="span2 check">

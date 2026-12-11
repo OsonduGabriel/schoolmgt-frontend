@@ -20,9 +20,10 @@ export const createStudentWithAccount = async (body) =>
   (await api.post("/students/with-account", body)).data.data;
 
 // Gives an existing student (one without a login) a login, using the student's email.
+// A student with no email yet needs one: pass it as `email` and it is saved on the student too.
 // -> { student, account: { email, temporaryPassword? } }
-export const createStudentAccount = async (id) =>
-  (await api.post(`/students/${id}/create-account`, {})).data.data;
+export const createStudentAccount = async (id, email) =>
+  (await api.post(`/students/${id}/create-account`, email ? { email } : {})).data.data;
 
 // body: any of { firstName, lastName, gender, dateOfBirth, classId }
 export const updateStudent = async (id, body) => (await api.put(`/students/${id}`, body)).data.data;

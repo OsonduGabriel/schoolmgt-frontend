@@ -142,4 +142,33 @@ body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, san
 .assign-row__head { display: flex; gap: 8px; align-items: center; }
 .assign-row__head select { flex: 1; font: inherit; padding: 9px 12px; border: 1px solid #cdd3df; border-radius: 10px; background: #fff; }
 .class-picks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.class-pick { font-size: .88rem; }
+.class-pick { font-size: .88rem; }
+
+/* results */
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 14px; }
+.filters label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+.filters select, .filters input { font: inherit; padding: 9px 12px; border: 1px solid #cdd3df; border-radius: 10px; background: #fff; font-weight: 400; }
+.filters input.invalid { border-color: var(--danger); }
+.filters__note { flex-basis: 100%; margin: 0; }
+.filters__btn { align-self: flex-end; }
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid #e3e7ef; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; font-weight: 600; color: var(--muted); padding: 8px 14px; cursor: pointer; }
+.tab.is-active { color: var(--navy); border-bottom-color: var(--amber); }
+.mark-input { width: 76px; padding: 6px 8px; border: 1px solid #cdd3df; border-radius: 8px; font: inherit; text-align: right; }
+.mark-input.invalid { border-color: var(--danger); }
+.cell-error { color: var(--danger); font-size: .82rem; }
+.field-stack { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; margin: 10px 0; }
+.field-stack input { font: inherit; padding: 9px 12px; border: 1px solid #cdd3df; border-radius: 10px; font-weight: 400; }
+.report { max-width: 760px; }
+.report__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.report__head h3 { margin: 0 0 2px; }
+.report__avg { margin-top: 12px; }
+.print-title { display: none; }
+@media print {
+  .shell__side, .shell__top, .no-print, .tabs { display: none !important; }
+  .shell { display: block; }
+  .shell__content { padding: 0; }
+  .card { box-shadow: none; }
+  .print-title { display: block; }
+  body { background: #fff; }
+}

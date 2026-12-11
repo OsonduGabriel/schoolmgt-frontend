@@ -10,11 +10,13 @@ const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { dateStyle: "
 export default function StudentDetails({ student, classObj, onClose, onAccountCreated }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A student without an email needs one before a login can be created
+  const [email, setEmail] = useState("");
 
   const rows = [
     ["Full name", `${student.firstName} ${student.lastName}`],
     ["Admission number", student.admissionNumber],
-    ["Email", student.email],
+    ["Email", student.email || "-"],
     ["Gender", student.gender],
     ["Date of birth", fmt(student.dateOfBirth)],
     ["Class", classLabel(classObj)],
@@ -23,10 +25,13 @@ export default function StudentDetails({ student, classObj, onClose, onAccountCr
   ];
 
   async function createLogin() {
+    if (!student.email && !/^\S+@\S+\.\S+$/.test(email.trim())) {
+      return setError("Enter the email this student will use to log in.");
+    }
     setBusy(true);
     setError("");
     try {
-      onAccountCreated(await createStudentAccount(student.id));
+      onAccountCreated(await createStudentAccount(student.id, student.email ? undefined : email.trim()));
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(false);
@@ -38,6 +43,11 @@ export default function StudentDetails({ student, classObj, onClose, onAccountCr
       <dl className="details">
         {rows.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
       </dl>
+      {!student.userId && !student.email && onAccountCreated && (
+        <label className="field-stack">Email for the login
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@example.com" />
+        </label>
+      )}
       <p className="form-error" role="alert">{error}</p>
       <div className="actions">
         {!student.userId && onAccountCreated && (

@@ -1,58 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getUsers, createUser, resetUserPassword } from "../../api/userApi";
+import { Link } from "react-router-dom";
+import { getUsers, resetUserPassword } from "../../api/userApi";
 import { getErrorMessage } from "../../api/api";
 import Modal from "../../components/Modal";
 import CredentialsModal from "../../components/CredentialsModal";
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { dateStyle: "medium" }) : "-");
-const emailOk = (v) => /^\S+@\S+\.\S+$/.test(v);
 const ROLE_LABEL = { admin: "Admin", teacher: "Teacher", student: "Student" };
-
-// Add a teacher login. (Student logins are created from the Students page, together
-// with the student record, so a login never exists without its student.)
-function AddTeacherModal({ onClose, onSaved }) {
-  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const set = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-
-  async function submit(e) {
-    e.preventDefault();
-    if (!form.firstName.trim() || !form.lastName.trim()) return setError("Enter the first and last name.");
-    if (!emailOk(form.email.trim())) return setError("Enter a valid email address.");
-    if (form.password && form.password.length < 8) return setError("The password must be at least 8 characters, or leave it empty to generate one.");
-    setSaving(true);
-    setError("");
-    try {
-      onSaved(await createUser({
-        firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim(), role: "teacher",
-        ...(form.password ? { password: form.password } : {}),
-      }));
-    } catch (err) {
-      setError(getErrorMessage(err));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <Modal title="Add teacher" onClose={onClose}>
-      <form className="form-grid" onSubmit={submit} noValidate>
-        <label>First name<input name="firstName" value={form.firstName} onChange={set} /></label>
-        <label>Last name<input name="lastName" value={form.lastName} onChange={set} /></label>
-        <label className="span2">Email (their login)<input type="email" name="email" value={form.email} onChange={set} /></label>
-        <label className="span2">Password (optional)
-          <input type="text" name="password" value={form.password} onChange={set} autoComplete="off"
-            placeholder="Leave empty to generate a temporary password" />
-        </label>
-        <p className="form-error span2" role="alert">{error}</p>
-        <div className="span2 actions">
-          <button type="button" className="btn btn--outline" onClick={onClose}>Cancel</button>
-          <button className="btn btn--primary" disabled={saving}>{saving ? "Saving..." : "Add teacher"}</button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
 
 function ResetPasswordModal({ user, onClose, onDone }) {
   const [custom, setCustom] = useState("");
@@ -125,9 +79,9 @@ export default function Users() {
     <div className="card pad">
       <div className="page-head">
         <h2>Users</h2>
-        <button className="btn btn--primary" onClick={() => setModal({ type: "add" })}>Add teacher</button>
+        <Link className="btn btn--primary" to="/admin/teachers">Add teacher</Link>
       </div>
-      <p className="muted-line">Everyone who can log in to your school. Student logins are created from the Students page.</p>
+      <p className="muted-line">Everyone who can log in to your school. Teachers (with their classes and subjects) are added from the Teachers page and students from the Students page.</p>
 
       <div className="toolbar">
         <input type="search" placeholder="Search by name or email" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -173,14 +127,6 @@ export default function Users() {
         </div>
       )}
 
-      {modal?.type === "add" && (
-        <AddTeacherModal onClose={close} onSaved={({ user, temporaryPassword }) => {
-          load();
-          if (temporaryPassword) {
-            setModal({ type: "credentials", title: "Teacher added", name: `${user.firstName} ${user.lastName}`, email: user.email, password: temporaryPassword });
-          } else { close(); flash("Teacher added."); }
-        }} />
-      )}
       {modal?.type === "reset" && (
         <ResetPasswordModal user={modal.user} onClose={close} onDone={({ temporaryPassword }) => {
           if (temporaryPassword) {

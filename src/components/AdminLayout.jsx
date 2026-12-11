@@ -3,6 +3,8 @@ import RoleLayout from "./RoleLayout";
 const links = [
   { to: "/admin", label: "Dashboard", end: true },
   { to: "/admin/classes", label: "Classes" },
+  { to: "/admin/subjects", label: "Subjects" },
+  { to: "/admin/teachers", label: "Teachers" },
   { to: "/admin/students", label: "Students" },
   { to: "/admin/attendance", label: "Attendance" },
   { to: "/admin/users", label: "Users" },

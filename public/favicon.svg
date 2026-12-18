@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0f1f3d"/>
+  <!-- ears -->
+  <circle cx="16" cy="14" r="8" fill="#111"/>
+  <circle cx="48" cy="14" r="8" fill="#111"/>
+  <!-- head -->
+  <circle cx="32" cy="29" r="19" fill="#fff"/>
+  <!-- eye patches -->
+  <ellipse cx="23.5" cy="27" rx="5.2" ry="6.8" fill="#111" transform="rotate(20 23.5 27)"/>
+  <ellipse cx="40.5" cy="27" rx="5.2" ry="6.8" fill="#111" transform="rotate(-20 40.5 27)"/>
+  <circle cx="24" cy="27" r="1.9" fill="#fff"/>
+  <circle cx="40" cy="27" r="1.9" fill="#fff"/>
+  <!-- nose -->
+  <ellipse cx="32" cy="35" rx="3" ry="2.1" fill="#111"/>
+  <!-- paws -->
+  <circle cx="17" cy="47" r="6" fill="#111"/>
+  <circle cx="47" cy="47" r="6" fill="#111"/>
+  <!-- open book -->
+  <path d="M10 44 Q21 40 32 44 Q43 40 54 44 V59 Q43 55 32 59 Q21 55 10 59 Z" fill="#f5a524"/>
+  <path d="M12 46 Q21.5 42.7 31 46 V56.5 Q21.5 53.7 12 56.5 Z" fill="#fffaf0"/>
+  <path d="M33 46 Q42.5 42.7 52 46 V56.5 Q42.5 53.7 33 56.5 Z" fill="#fffaf0"/>
+  <path d="M32 44 V59" stroke="#d98e12" stroke-width="1.4"/>
+  <path d="M15 49.5 Q21 47.7 27 49.5 M15 53 Q21 51.2 27 53 M37 49.5 Q43 47.7 49 49.5 M37 53 Q43 51.2 49 53" stroke="#c9ced8" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <!-- paws holding the book -->
+  <circle cx="12.5" cy="46.5" r="4" fill="#111"/>
+  <circle cx="51.5" cy="46.5" r="4" fill="#111"/>
+</svg>

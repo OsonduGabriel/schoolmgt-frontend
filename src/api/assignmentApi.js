@@ -33,3 +33,14 @@ export function groupBySubject(assignments) {
     .map((g) => ({ ...g, classes: g.classes.sort((x, y) => label(x.class).localeCompare(label(y.class), undefined, { numeric: true })) }))
     .sort((x, y) => (x.subject?.name || "").localeCompare(y.subject?.name || ""));
 }
+
+// The distinct classes in a list of assignments (a teacher teaching two subjects in one
+// class has that class once), sorted for display. Used where only the class matters, e.g. attendance.
+export function uniqueClasses(assignments) {
+  const map = new Map();
+  for (const a of assignments) {
+    if (a.class && !map.has(a.classId)) map.set(a.classId, a.class);
+  }
+  const label = (c) => [c?.name, c?.arm].filter(Boolean).join(" ");
+  return [...map.values()].sort((x, y) => label(x).localeCompare(label(y), undefined, { numeric: true }));
+}

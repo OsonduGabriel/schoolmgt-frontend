@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { getErrorMessage } from "../../api/api";
 import { getClasses, classLabel } from "../../api/classApi";
+import { getMyAssignments, uniqueClasses } from "../../api/assignmentApi";
 import {
   getStudentsByClass,
   getAttendance,
@@ -12,7 +13,9 @@ import { COLORS, STATUSES, todayLocal, ui } from "./attendanceUi";
 
 // Shared attendance screen for admins and teachers.
 // canDelete is true for admins only (the backend rejects teacher deletes with 403).
-export default function AttendanceManager({ canDelete = false }) {
+// assignedOnly (teachers): the class list is built from the teacher's own teaching assignments,
+// and the backend refuses any other class with 403.
+export default function AttendanceManager({ canDelete = false, assignedOnly = false }) {
   const [classes, setClasses] = useState([]);
   const [classId, setClassId] = useState("");
   const [date, setDate] = useState(todayLocal());
@@ -29,14 +32,22 @@ export default function AttendanceManager({ canDelete = false }) {
   const [historyFor, setHistoryFor] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // 1. Load the class dropdown once
+  // 1. Load the class dropdown once (a teacher only gets the classes they teach)
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const result = await getClasses();
-        const list = Array.isArray(result) ? result : result?.data ?? [];
-        if (!cancelled) setClasses(list);
+        let list;
+        if (assignedOnly) {
+          list = uniqueClasses(await getMyAssignments());
+        } else {
+          const result = await getClasses();
+          list = Array.isArray(result) ? result : result?.data ?? [];
+        }
+        if (cancelled) return;
+        setClasses(list);
+        // Only one class to choose from: select it straight away
+        if (assignedOnly && list.length === 1) setClassId(list[0].id);
       } catch (err) {
         if (!cancelled) setError(getErrorMessage(err));
       } finally {
@@ -46,7 +57,7 @@ export default function AttendanceManager({ canDelete = false }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [assignedOnly]);
 
   // 2. Load students and that day's records whenever class, date or reloadKey changes
   useEffect(() => {
@@ -177,7 +188,13 @@ export default function AttendanceManager({ canDelete = false }) {
             disabled={loadingClasses}
             style={{ ...ui.input, minWidth: 200 }}
           >
-            <option value="">{loadingClasses ? "Loading classes..." : "Select a class"}</option>
+            <option value="">
+              {loadingClasses
+                ? "Loading classes..."
+                : assignedOnly
+                  ? "Select one of your classes"
+                  : "Select a class"}
+            </option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
                 {classLabel(c)}
@@ -201,7 +218,14 @@ export default function AttendanceManager({ canDelete = false }) {
       {error && <div style={ui.alert("error")}>{error}</div>}
       {notice && <div style={ui.alert("success")}>{notice}</div>}
 
-      {!classId && !loadingClasses && (
+      {assignedOnly && !loadingClasses && classes.length === 0 && !error && (
+        <div style={{ ...ui.card, color: COLORS.muted }}>
+          You have not been assigned to any class yet, so there is no attendance to mark.
+          Ask the school administrator to assign you a subject and class.
+        </div>
+      )}
+
+      {!classId && !loadingClasses && classes.length > 0 && (
         <div style={{ ...ui.card, color: COLORS.muted }}>
           Pick a class and a date to mark or review attendance.
         </div>

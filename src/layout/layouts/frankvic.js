@@ -173,7 +173,10 @@ export const FRANKVIC_LAYOUT = {
         ] },
         { cells: [
           { text: "School resumes on: {{term.resumesOn|date}}", style: L },
-          { text: "Issued on {{term.issuedOn|date}}", style: L },
+          { style: L, parts: [
+            { text: "Done in {{term.issuedAt}}, on {{term.issuedOn|date}}", showIf: "term.issuedAt" },
+            { text: "Issued on {{term.issuedOn|date}}", showIf: "!term.issuedAt" },
+          ] },
         ] },
       ],
     },

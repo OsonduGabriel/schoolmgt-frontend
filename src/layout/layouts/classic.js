@@ -143,7 +143,17 @@ export function buildClassicLayout({ name, withGrade }) {
           ] },
         ],
       },
-      { type: "text", gap: 6, text: "Issued on {{term.issuedOn|date}}. This report card is issued without cancellation.", style: { align: "center", italic: true, size: 8.25 } },
+      {
+        type: "grid", gap: 6,
+        cellStyle: { align: "center", italic: true, size: 8.25, borders: "none" },
+        cols: [{ w: 1 }],
+        rows: [{ cells: [{ parts: [
+          { text: "Done in {{term.issuedAt}}, on {{term.issuedOn|date}}. ", showIf: "term.issuedAt", inline: true },
+          { text: "Issued on {{term.issuedOn|date}}. ", showIf: "!term.issuedAt", inline: true },
+          { text: "School resumes on {{term.resumesOn|date}}. ", showIf: "term.resumesOn", inline: true },
+          { text: "This report card is issued without cancellation.", inline: true },
+        ] }] }],
+      },
     ],
   };
 }

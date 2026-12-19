@@ -205,3 +205,23 @@ test("a card with many subjects is shrunk for printing, a short one is not", () 
   assert.equal(fitScale({ printScale: 0.8, marginMm: 10, size: "A4" }, 500), 0.8, "no fit data, no change");
   assert.equal(fitScale({ printScale: 1, marginMm: 10, size: "A4", fit: { rowPx: 20, offsetPx: 0 } }, 1000), 0.5, "never below 0.5");
 });
+
+test("place and resumption date entered by the admin appear on the cards; without them the footer falls back", () => {
+  const withDetail = card();
+  withDetail.term = { ...withDetail.term, issuedAt: "Mutengene", resumesOn: "2027-01-05" };
+  for (const layout of [FRANKVIC_LAYOUT, STANDARD_LAYOUT]) {
+    const model = expandLayout(layout, withDetail);
+    assert.deepEqual(model.warnings, [], layout.name);
+    const all = textOf(model).join("\n");
+    assert.match(all, /Done in Mutengene, on 19\/12\/2026/, layout.name);
+    assert.doesNotMatch(all, /Issued on 19/, layout.name);
+  }
+  assert.match(textOf(expandLayout(FRANKVIC_LAYOUT, withDetail)).join("\n"), /School resumes on: 05\/01\/2027/);
+  assert.match(textOf(expandLayout(STANDARD_LAYOUT, withDetail)).join("\n"), /School resumes on 05\/01\/2027\./);
+
+  const without = textOf(expandLayout(FRANKVIC_LAYOUT, card())).join("\n");
+  assert.match(without, /Issued on 19\/12\/2026/);
+  assert.doesNotMatch(without, /Done in/);
+  assert.match(without, /School resumes on: $/m, "label stays, value blank");
+  assert.deepEqual(validateLayout({ version: 1, blocks: [{ type: "grid", cols: [{ w: 1 }], rows: [{ cells: [{ parts: [{ text: "x", showIf: "term.nope" }] }] }] }] }).length, 1);
+});

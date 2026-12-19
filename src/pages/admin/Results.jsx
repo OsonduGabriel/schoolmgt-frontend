@@ -6,6 +6,7 @@ import ClassSummary from "../results/ClassSummary";
 import SchemeClassSummary from "../results/SchemeClassSummary";
 import ReportCardLookup from "../results/ReportCardLookup";
 import RemarksEntry from "../results/RemarksEntry";
+import TermDetails from "../results/TermDetails";
 import TranscriptLookup from "../results/TranscriptLookup";
 import useScheme from "../../hooks/useScheme";
 
@@ -13,6 +14,7 @@ const TABS = [
   { id: "entry", label: "Enter marks" },
   { id: "class", label: "Class results" },
   { id: "remarks", label: "Remarks" },
+  { id: "term", label: "Term details" },
   { id: "card", label: "Report cards" },
   { id: "transcript", label: "Transcripts" },
 ];
@@ -57,6 +59,7 @@ export default function Results() {
       {tab === "entry" && pick(<SchemeMarksEntry mode="admin" />, <MarksEntry mode="admin" />)}
       {tab === "class" && pick(<SchemeClassSummary />, <ClassSummary />)}
       {tab === "remarks" && <RemarksEntry mode="admin" />}
+      {tab === "term" && <TermDetails />}
       {tab === "card" && <ReportCardLookup />}
       {tab === "transcript" && <TranscriptLookup />}
     </div>

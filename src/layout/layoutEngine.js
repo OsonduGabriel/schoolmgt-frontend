@@ -18,7 +18,7 @@
 // }
 // ROW    = { height?, style?, showIf?, cells: [CELL] }
 // REPEAT = { repeat: "groups" | "subjects", showIf?, rows: [ROW | REPEAT] }   (subjects inside a group = that group's)
-// CELL   = { text? | parts? | image? | legend?, span?, rowSpan?, style?, tone?, eachAssessment? }
+// CELL   = { text? | parts? (a part may carry showIf: a field, or !field) | image? | legend?, span?, rowSpan?, style?, tone?, eachAssessment? }
 //   text/parts: templates with {{field | filter:arg | filter}}; "\n" is a line break.
 //   span: a number, "rest" (to the end of the row), "all", or "2+A" (2 columns plus every assessment column).
 //   eachAssessment: the cell is repeated once per assessment of the term (SEQ1, SEQ2 ...), in step with a column of the same kind.
@@ -265,7 +265,7 @@ function listFor(name, scope) {
 
 function cellContent(cell, scope, style) {
   const base = cell.parts
-    ? cell.parts.map((p) => ({ text: renderTemplate(p.text, scope), css: cssOf(p.style), inline: !!p.inline }))
+    ? cell.parts.filter((p) => !p.showIf || truthy(p.showIf, scope)).map((p) => ({ text: renderTemplate(p.text, scope), css: cssOf(p.style), inline: !!p.inline }))
     : cell.text !== undefined ? [{ text: renderTemplate(cell.text, scope), css: {}, inline: false }] : [];
   const out = { parts: base };
   if (cell.image) {
@@ -431,7 +431,10 @@ export function validateLayout(layout, { assessments = [{ key: "A" }] } = {}) {
         if (cell.eachAssessment) cellScope.add("assessment");
         const w = `${here}, cell ${j + 1}`;
         if (cell.text !== undefined) checkText(cell.text, cellScope, w);
-        for (const p of cell.parts || []) checkText(p.text, cellScope, w);
+        for (const p of cell.parts || []) {
+          checkText(p.text, cellScope, w);
+          if (p.showIf) checkText(`{{${String(p.showIf).replace(/^!/, "")}}}`, cellScope, `${w} (showIf)`);
+        }
         if (cell.image && !CARD_PATHS.has(cell.image)) problems.push(`${w}: unknown image field "${cell.image}".`);
         if (cell.legend && !["subject", "overall"].includes(cell.legend)) problems.push(`${w}: unknown legend "${cell.legend}".`);
         if (cell.tone && !CARD_PATHS.has(cell.tone)) problems.push(`${w}: unknown tone field "${cell.tone}".`);

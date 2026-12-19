@@ -36,9 +36,14 @@ export const saveMarks = async (body) => (await api.post("/results/bulk", body))
 export const getClassSummary = async ({ classId, term, session }) =>
   (await api.get("/results/class-summary", { params: { classId, term, session } })).data.data;
 
-// -> { student: {id,name,admissionNumber,email}, term, session, subjects: [{name, code, caScore,
-//      examScore, totalScore, grade, remark}], average, subjectCount }
-// 404 with a readable message when there are no results for that term and session.
+// -> { student: {id,name,admissionNumber,email,gender,dateOfBirth,className}, school: {name,address,phone,email},
+//      term, session, subjects: [{name, code, teachers[], caScore, examScore, totalScore, grade, remark,
+//      rank, rankedStudents}], total, maxTotal, average, averageGrade, averageRemark, subjectCount,
+//      passMark, passed, passedSubjects, gradingScale: [{min,max,grade,remark}], classSize, position,
+//      classProfile: {average, highestAverage, lowestAverage, percentPassed, studentsWithResults},
+//      teacherRemark, principalRemark }
+// Position, ranks and the class profile are the server's. 404 with a readable message when there
+// are no results for that term and session.
 export const getReportCard = async (studentId, term, session) =>
   (await api.get(`/results/report-card/${studentId}/${encodeURIComponent(term)}/${encodeURIComponent(session)}`)).data.data;
 
@@ -46,3 +51,22 @@ export const getReportCard = async (studentId, term, session) =>
 export const deleteResult = async (id) => {
   await api.delete(`/results/${id}`);
 };
+
+// Remarks of a class for one term and session (admin, or a teacher of that class).
+// -> { class, term, session, rows: [{ student: {id,firstName,lastName,admissionNumber},
+//      teacherRemark, principalRemark }] }   (empty text when none)
+export const getRemarks = async ({ classId, term, session }) =>
+  (await api.get("/results/remarks", { params: { classId, term, session } })).data.data;
+
+// body: { classId, term, session, records: [{ studentId, teacherRemark?, principalRemark? }] }
+// A field that is left out is not changed, an empty text clears it. Teachers may only send
+// teacherRemark (principalRemark is admin only). -> { saved }
+export const saveRemarks = async (body) => (await api.put("/results/remarks", body)).data.data;
+
+// A student's whole academic record.
+// -> { student, school, passMark, overallAverage, terms: [{ session, term, subjects: [{name, code,
+//      caScore, examScore, totalScore, grade, remark}], subjectCount, total, average, passedSubjects }],
+//      results: [...] }
+export const getTranscript = async (studentId) => (await api.get(`/results/transcript/${studentId}`)).data.data;
+
+export const MAX_REMARK = 500;

@@ -1,11 +1,30 @@
+import { useState } from "react";
 import MarksEntry from "../results/MarksEntry";
+import RemarksEntry from "../results/RemarksEntry";
 
-// Teachers enter marks for the subjects and classes they are assigned to.
+const TABS = [
+  { id: "entry", label: "Enter marks" },
+  { id: "remarks", label: "Remarks" },
+];
+
+// Teachers enter marks for the subjects and classes they are assigned to, and write the class
+// teacher's remark that is printed on the report cards of the classes they teach.
 export default function TeacherResults() {
+  const [tab, setTab] = useState("entry");
+
   return (
     <div className="card pad">
-      <div className="page-head"><h2>Enter marks</h2></div>
-      <MarksEntry mode="teacher" />
+      <div className="page-head"><h2>Results</h2></div>
+      <div className="tabs" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id}
+            className={"tab" + (tab === t.id ? " is-active" : "")} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "entry" && <MarksEntry mode="teacher" />}
+      {tab === "remarks" && <RemarksEntry mode="teacher" />}
     </div>
   );
 }

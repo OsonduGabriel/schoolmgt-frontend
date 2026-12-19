@@ -249,3 +249,54 @@ div.dash-stat:hover { transform: none; box-shadow: 0 6px 24px rgba(15,31,61,.08)
 .dash-details dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
 .dash-details dd { margin: 2px 0 0; color: var(--text); word-break: break-word; }
 .notice--warn a { color: inherit; font-weight: 700; }
+
+/* ---- report card and transcript (layout of the school's printed card) ---- */
+.rc { max-width: 800px; margin: 0 auto; background: #fff; color: #000; font-size: 13px; line-height: 1.35; }
+.rc-actions { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.rc-head__row { display: flex; justify-content: space-between; gap: 16px; }
+.rc-head__col { flex: 1; text-align: center; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+.rc-head__school { font-size: 14px; font-weight: 800; margin: 2px 0; }
+.rc-head__rule { border: 0; border-top: 3px solid #000; margin: 8px 0 6px; }
+.rc-title { text-align: center; margin: 4px 0 10px; font-size: 18px; letter-spacing: .03em; }
+.rc-info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 16px; margin: 0 0 10px; font-size: 12px; }
+.rc-info > div { display: flex; gap: 6px; }
+.rc-info dt { color: #333; white-space: nowrap; }
+.rc-info dd { margin: 0; }
+.rc-info__strong { font-weight: 800; text-transform: uppercase; }
+.rc-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+.rc-table th, .rc-table td { border: 1px solid #000; padding: 3px 6px; text-align: center; font-size: 12px; }
+.rc-table thead th { background: #a6a6a6; font-weight: 800; }
+.rc-table thead th small { font-weight: 400; }
+.rc-table tfoot td { background: #d0d0d0; font-weight: 800; }
+.rc-table .rc-left { text-align: left; }
+.rc-bold { font-weight: 800; }
+.rc-teacher { font-size: 11px; text-transform: uppercase; }
+.rc-avg { text-align: right !important; }
+.rc-summary td { background: #fff; }
+.rc-key { text-align: left !important; font-size: 11px; vertical-align: top; }
+.rc-key span { color: #333; }
+.rc-note { font-size: 11px; color: #333; }
+.rc-position td { font-size: 14px; }
+.rc-position__value small { font-weight: 400; font-size: 11px; }
+.rc-remark { vertical-align: top; text-align: left !important; width: 50%; height: 120px; padding: 6px 8px !important; }
+.rc-remark__label { font-weight: 800; font-size: 11px; text-transform: uppercase; color: #333; }
+.rc-remark__text { min-height: 56px; margin: 4px 0 6px; white-space: pre-wrap; font-size: 13px; }
+.rc-sign { border-top: 1px solid #000; padding-top: 2px; margin-top: 18px; font-size: 11px; color: #333; text-align: center; }
+.rc-decision { font-size: 16px; font-weight: 800; }
+.rc-decision .is-pass { color: #0a6b2d; }
+.rc-decision .is-fail { color: #b3261e; }
+.rc-foot { text-align: center; font-size: 11px; font-style: italic; margin: 6px 0 0; }
+.rc-session { margin-bottom: 8px; }
+.rc-session__title { margin: 10px 0 6px; font-size: 14px; }
+.rc-term { margin-bottom: 8px; break-inside: avoid; table-layout: fixed; }
+.rc-term th:first-child, .rc-term td:first-child { width: 34%; }
+.rc-sign-row { display: flex; justify-content: space-around; gap: 40px; margin-top: 28px; }
+.rc-sign-row .rc-sign { flex: 1; }
+.remarks-table textarea { width: 100%; min-width: 220px; font: inherit; padding: 6px 8px; border: 1px solid #cdd3df; border-radius: 8px; resize: vertical; }
+@media print {
+  @page { margin: 10mm; }
+  .rc { max-width: none; font-size: 11px; }
+  .rc-table th, .rc-table td { font-size: 10.5px; padding: 2px 5px; }
+  .rc-table, .rc-info, .rc-head { break-inside: avoid; }
+  .rc-table thead th, .rc-table tfoot td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

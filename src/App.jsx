@@ -28,6 +28,7 @@ import StudentLayout from "./components/StudentLayout";
 import StudentDashboard from "./pages/student/Dashboard";
 import StudentAttendance from "./pages/student/Attendance";
 import StudentResults from "./pages/student/Results";
+import StudentTranscript from "./pages/student/Transcript";
 
 function RootRedirect() {
   const { isAuthenticated, user } = useAuth();
@@ -78,6 +79,7 @@ export default function App() {
           <Route index element={<StudentDashboard />} />
           <Route path="attendance" element={<StudentAttendance />} />
           <Route path="results" element={<StudentResults />} />
+          <Route path="transcript" element={<StudentTranscript />} />
           <Route path="password" element={<ChangePassword />} />
         </Route>
       </Route>

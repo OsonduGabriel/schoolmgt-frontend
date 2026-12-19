@@ -2,11 +2,15 @@ import { useState } from "react";
 import MarksEntry from "../results/MarksEntry";
 import ClassSummary from "../results/ClassSummary";
 import ReportCardLookup from "../results/ReportCardLookup";
+import RemarksEntry from "../results/RemarksEntry";
+import TranscriptLookup from "../results/TranscriptLookup";
 
 const TABS = [
   { id: "entry", label: "Enter marks" },
   { id: "class", label: "Class results" },
+  { id: "remarks", label: "Remarks" },
   { id: "card", label: "Report cards" },
+  { id: "transcript", label: "Transcripts" },
 ];
 
 export default function Results() {
@@ -25,7 +29,9 @@ export default function Results() {
       </div>
       {tab === "entry" && <MarksEntry mode="admin" />}
       {tab === "class" && <ClassSummary />}
+      {tab === "remarks" && <RemarksEntry mode="admin" />}
       {tab === "card" && <ReportCardLookup />}
+      {tab === "transcript" && <TranscriptLookup />}
     </div>
   );
 }

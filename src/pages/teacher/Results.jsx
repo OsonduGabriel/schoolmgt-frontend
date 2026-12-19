@@ -1,6 +1,8 @@
 import { useState } from "react";
 import MarksEntry from "../results/MarksEntry";
+import SchemeMarksEntry from "../results/SchemeMarksEntry";
 import RemarksEntry from "../results/RemarksEntry";
+import useScheme from "../../hooks/useScheme";
 
 const TABS = [
   { id: "entry", label: "Enter marks" },
@@ -11,6 +13,7 @@ const TABS = [
 // teacher's remark that is printed on the report cards of the classes they teach.
 export default function TeacherResults() {
   const [tab, setTab] = useState("entry");
+  const { scheme, loading } = useScheme();
 
   return (
     <div className="card pad">
@@ -23,7 +26,8 @@ export default function TeacherResults() {
           </button>
         ))}
       </div>
-      {tab === "entry" && <MarksEntry mode="teacher" />}
+      {tab === "entry" && (loading ? <p className="state">Loading...</p>
+        : scheme ? <SchemeMarksEntry mode="teacher" /> : <MarksEntry mode="teacher" />)}
       {tab === "remarks" && <RemarksEntry mode="teacher" />}
     </div>
   );

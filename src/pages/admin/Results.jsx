@@ -1,9 +1,13 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import MarksEntry from "../results/MarksEntry";
+import SchemeMarksEntry from "../results/SchemeMarksEntry";
 import ClassSummary from "../results/ClassSummary";
+import SchemeClassSummary from "../results/SchemeClassSummary";
 import ReportCardLookup from "../results/ReportCardLookup";
 import RemarksEntry from "../results/RemarksEntry";
 import TranscriptLookup from "../results/TranscriptLookup";
+import useScheme from "../../hooks/useScheme";
 
 const TABS = [
   { id: "entry", label: "Enter marks" },
@@ -15,6 +19,11 @@ const TABS = [
 
 export default function Results() {
   const [tab, setTab] = useState("entry");
+  // With a grading scheme, marks are entered per assessment (SEQ1, SEQ2 ...) and combined with coefficients.
+  // Without one, the earlier CA /40 + Exam /60 screens are used.
+  const { scheme, loading } = useScheme();
+
+  const pick = (withScheme, without) => (loading ? <p className="state">Loading...</p> : scheme ? withScheme : without);
 
   return (
     <div className="card pad">
@@ -27,8 +36,22 @@ export default function Results() {
           </button>
         ))}
       </div>
-      {tab === "entry" && <MarksEntry mode="admin" />}
-      {tab === "class" && <ClassSummary />}
+
+      {!loading && !scheme && (tab === "entry" || tab === "class") && (
+        <p className="notice no-print" role="status">
+          Marks are entered as CA out of 40 and Exam out of 60. To use sequences and subject coefficients instead, set up a grading scheme under{" "}
+          <Link to="/admin/grading">Grading</Link>.
+        </p>
+      )}
+      {!loading && scheme && (tab === "card" || tab === "transcript") && (
+        <p className="notice notice--warn no-print" role="status">
+          Report cards and transcripts still use the earlier CA /40 + Exam /60 marks. Marks entered with the grading scheme
+          ({scheme.name}) appear under Class results and will be used on report cards in the next update.
+        </p>
+      )}
+
+      {tab === "entry" && pick(<SchemeMarksEntry mode="admin" />, <MarksEntry mode="admin" />)}
+      {tab === "class" && pick(<SchemeClassSummary />, <ClassSummary />)}
       {tab === "remarks" && <RemarksEntry mode="admin" />}
       {tab === "card" && <ReportCardLookup />}
       {tab === "transcript" && <TranscriptLookup />}

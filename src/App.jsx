@@ -18,6 +18,7 @@ import Teachers from "./pages/admin/Teachers";
 import AdminAttendance from "./pages/admin/Attendance";
 import Users from "./pages/admin/Users";
 import AdminResults from "./pages/admin/Results";
+import AdminGrading from "./pages/admin/Grading";
 
 import TeacherLayout from "./components/TeacherLayout";
 import TeacherDashboard from "./pages/teacher/Dashboard";
@@ -60,6 +61,7 @@ export default function App() {
           <Route path="students" element={<Students />} />
           <Route path="attendance" element={<AdminAttendance />} />
           <Route path="results" element={<AdminResults />} />
+          <Route path="grading" element={<AdminGrading />} />
           <Route path="users" element={<Users />} />
           <Route path="password" element={<ChangePassword />} />
         </Route>

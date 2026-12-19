@@ -8,6 +8,7 @@ const links = [
   { to: "/admin/students", label: "Students" },
   { to: "/admin/attendance", label: "Attendance" },
   { to: "/admin/results", label: "Results" },
+  { to: "/admin/grading", label: "Grading" },
   { to: "/admin/users", label: "Users" },
 ];
 

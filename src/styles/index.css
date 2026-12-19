@@ -300,3 +300,29 @@ div.dash-stat:hover { transform: none; box-shadow: 0 6px 24px rgba(15,31,61,.08)
   .rc-table, .rc-info, .rc-head { break-inside: avoid; }
   .rc-table thead th, .rc-table tfoot td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---- Grading scheme, class subjects and scheme marks ---- */
+.gs-section { margin: 0 0 26px; }
+.gs-section h3 { margin: 0 0 6px; color: var(--navy); }
+.gs-section h4 { margin: 18px 0 4px; color: var(--navy); }
+.gs-table input, .gs-table select { font: inherit; padding: 7px 9px; border: 1px solid #cdd3df; border-radius: 8px; background: #fff; max-width: 100%; }
+.gs-table input.num, .form-grid input.num, .bands input.num, .rule input.num { width: 90px; text-align: right; }
+.gs-table td { vertical-align: middle; }
+.gs-table tr.is-off td { color: var(--muted); }
+.gs-table .row-actions { white-space: nowrap; }
+.gs-table .row-actions .btn { margin-right: 6px; }
+.gs-terms { margin: 12px 0 0; padding-left: 18px; font-size: .9rem; color: var(--muted); }
+.gs-terms strong { color: var(--text); }
+.bands { display: grid; gap: 8px; margin-bottom: 8px; }
+.bands__row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.bands__row label, .rule__head label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+.bands__row input, .rule__head input { font: inherit; padding: 8px 10px; border: 1px solid #cdd3df; border-radius: 8px; background: #fff; }
+.rule { border: 1px solid #e3e7ef; border-left: 4px solid var(--amber); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.rule__head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+.preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
+.preset { border: 1px solid #e3e7ef; border-radius: 12px; padding: 14px 16px; background: #fff; }
+.preset h4 { margin: 0 0 6px; }
+.preset p { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+.shell__main { min-width: 0; }
+@media (max-width: 800px) { .shell { grid-template-columns: minmax(0, 1fr); } }
+.gs-table .row-actions button:disabled { color: var(--muted); font-weight: 400; cursor: default; }

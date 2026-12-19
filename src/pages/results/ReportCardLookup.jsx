@@ -2,45 +2,66 @@ import { useEffect, useState } from "react";
 import { getClasses, classLabel } from "../../api/classApi";
 import { getStudentsByClass } from "../../api/studentApi";
 import { getReportCard, TERMS, currentSession, isValidSession } from "../../api/resultApi";
+import { getReportData, getClassReportData } from "../../api/reportDataApi";
 import { getErrorMessage } from "../../api/api";
+import useScheme from "../../hooks/useScheme";
 import TermSession from "./TermSession";
 import ReportCardView from "./ReportCardView";
+import SchemeReportCard from "./SchemeReportCard";
+import LayoutRenderer from "../../layout/LayoutRenderer.jsx";
+import { BUILT_IN_LAYOUTS, layoutById, defaultLayoutId } from "../../layout/index.js";
 
 // Admin: pick a class, a student, a term and a session, and view / print the report card.
+// A school with a grading scheme gets cards drawn from the scheme (sequences, coefficients, groups)
+// with a design to choose from, and can print the whole class in one go. A school without one
+// keeps the earlier CA /40 + Exam /60 card.
 export default function ReportCardLookup() {
+  const { scheme, loading: schemeLoading } = useScheme();
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
   const [classId, setClassId] = useState("");
   const [studentId, setStudentId] = useState("");
   const [term, setTerm] = useState(TERMS[0]);
   const [session, setSession] = useState(currentSession());
+  const [design, setDesign] = useState("");
   const [card, setCard] = useState(null);
+  const [batch, setBatch] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const designId = design || defaultLayoutId(scheme);
+  const layout = layoutById(designId);
+
   useEffect(() => { getClasses().then(setClasses).catch((e) => setError(getErrorMessage(e))); }, []);
+
+  const clear = () => { setCard(null); setBatch(null); setError(""); };
 
   function chooseClass(id) {
     setClassId(id);
     setStudentId("");
     setStudents([]);
-    setCard(null);
-    setError("");
+    clear();
     if (id) getStudentsByClass(id).then(setStudents).catch((e) => setError(getErrorMessage(e)));
   }
 
-  async function view() {
-    setCard(null);
-    setError("");
+  async function run(action) {
+    clear();
     setLoading(true);
     try {
-      setCard(await getReportCard(studentId, term, session));
+      await action();
     } catch (e) {
       setError(getErrorMessage(e));
     } finally {
       setLoading(false);
     }
   }
+
+  const view = () => run(async () => setCard(scheme ? await getReportData(studentId, term, session) : await getReportCard(studentId, term, session)));
+  const viewClass = () => run(async () => setBatch(await getClassReportData({ classId, term, session })));
+
+  if (schemeLoading) return <p className="state">Loading...</p>;
+
+  const validSession = isValidSession(session);
 
   return (
     <div>
@@ -52,21 +73,48 @@ export default function ReportCardLookup() {
           </select>
         </label>
         <label>Student
-          <select value={studentId} onChange={(e) => { setStudentId(e.target.value); setCard(null); setError(""); }} disabled={!classId}>
+          <select value={studentId} onChange={(e) => { setStudentId(e.target.value); clear(); }} disabled={!classId}>
             <option value="">Select student</option>
             {students.map((s) => <option key={s.id} value={s.id}>{s.lastName} {s.firstName} ({s.admissionNumber})</option>)}
           </select>
         </label>
-        <TermSession term={term} session={session} onTerm={(t) => { setTerm(t); setCard(null); }} onSession={(s) => { setSession(s); setCard(null); }} />
-        <button className="btn btn--primary btn--sm filters__btn" onClick={view}
-          disabled={!studentId || !isValidSession(session) || loading}>
+        <TermSession term={term} session={session} onTerm={(t) => { setTerm(t); clear(); }} onSession={(s) => { setSession(s); clear(); }} />
+        {scheme && (
+          <label>Card design
+            <select value={designId} onChange={(e) => setDesign(e.target.value)}>
+              {BUILT_IN_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+            </select>
+          </label>
+        )}
+        <button className="btn btn--primary btn--sm filters__btn" onClick={view} disabled={!studentId || !validSession || loading}>
           {loading ? "Loading..." : "View report card"}
         </button>
+        {scheme && (
+          <button className="btn btn--outline btn--sm filters__btn" onClick={viewClass} disabled={!classId || !validSession || loading}>
+            Whole class
+          </button>
+        )}
       </div>
 
       {error && <p className="form-error" role="alert">{error}</p>}
-      {card ? <ReportCardView data={card} />
-        : !error && <p className="state">Choose a student, term and session, then view the report card.</p>}
+
+      {batch ? (
+        batch.cards.length === 0 ? <p className="state">This class has no students.</p> : (
+          <div>
+            <div className="rc-actions no-print">
+              <span className="hint">{batch.cards.length} cards, one A4 page each, best position first.</span>
+              <button className="btn btn--outline btn--sm" onClick={() => window.print()}>Print all</button>
+            </div>
+            {batch.cards.map((c) => (
+              <div className="lay-sheet" key={c.student.id}>
+                <LayoutRenderer layout={layout} data={c} />
+              </div>
+            ))}
+          </div>
+        )
+      ) : card ? (
+        scheme ? <SchemeReportCard card={card} layout={layout} /> : <ReportCardView data={card} />
+      ) : !error && <p className="state">Choose a student, term and session, then view the report card.</p>}
     </div>
   );
 }

@@ -43,10 +43,14 @@ export default function Results() {
           <Link to="/admin/grading">Grading</Link>.
         </p>
       )}
-      {!loading && scheme && (tab === "card" || tab === "transcript") && (
+      {!loading && scheme && tab === "card" && (
+        <p className="notice no-print" role="status">
+          Report cards are drawn from the grading scheme ({scheme.name}): sequences, coefficients and the position come from the marks entered under Enter marks.
+        </p>
+      )}
+      {!loading && scheme && tab === "transcript" && (
         <p className="notice notice--warn no-print" role="status">
-          Report cards and transcripts still use the earlier CA /40 + Exam /60 marks. Marks entered with the grading scheme
-          ({scheme.name}) appear under Class results and will be used on report cards in the next update.
+          Transcripts, and the students' own My results page, still use the earlier CA /40 + Exam /60 marks.
         </p>
       )}
 

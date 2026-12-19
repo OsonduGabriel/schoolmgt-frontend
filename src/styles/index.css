@@ -326,3 +326,24 @@ div.dash-stat:hover { transform: none; box-shadow: 0 6px 24px rgba(15,31,61,.08)
 .shell__main { min-width: 0; }
 @media (max-width: 800px) { .shell { grid-template-columns: minmax(0, 1fr); } }
 .gs-table .row-actions button:disabled { color: var(--muted); font-weight: 400; cursor: default; }
+
+/* ---- layout renderer (report cards drawn from a layout, src/layout) ---- */
+.lay { width: 100%; background: #fff; color: #000; line-height: 1.3; }
+.lay-grid { width: 100%; border-collapse: collapse; table-layout: fixed; break-inside: avoid; }
+.lay-grid td { overflow-wrap: anywhere; }
+.lay-part { white-space: pre-line; }
+.lay-text { white-space: pre-line; }
+.lay-rule { border: 0; border-top-style: solid; border-top-color: #000; margin-bottom: 0; }
+.lay-img { display: block; margin: 0 auto; max-width: 100%; object-fit: contain; }
+.lay-pass { color: #0a6b2d; }
+.lay-fail { color: #b3261e; }
+.lay-legend > div { white-space: normal; }
+.lay-legend__note { font-style: italic; color: #333; margin-top: 2px; }
+.lay-sheet { max-width: 800px; margin: 0 auto 24px; padding: 14px; background: #fff; border: 1px solid #dfe3ec; border-radius: 8px; }
+.rc .lay { padding: 0; }
+@media print {
+  .lay { --lay-scale: var(--lay-print-scale, 1) !important; }
+  .lay td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lay-sheet { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; break-after: page; page-break-after: always; }
+  .lay-sheet:last-child { break-after: auto; page-break-after: auto; }
+}

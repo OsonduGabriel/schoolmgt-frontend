@@ -225,3 +225,29 @@ test("place and resumption date entered by the admin appear on the cards; withou
   assert.match(without, /School resumes on: $/m, "label stays, value blank");
   assert.deepEqual(validateLayout({ version: 1, blocks: [{ type: "grid", cols: [{ w: 1 }], rows: [{ cells: [{ parts: [{ text: "x", showIf: "term.nope" }] }] }] }] }).length, 1);
 });
+
+test("canvas blocks: floating text, line and picture are expanded and validated", () => {
+  const layout = {
+    version: 1, name: "c", page: { size: "A4", marginMm: 8 },
+    blocks: [
+      { type: "canvas", gap: 0, height: 60, items: [
+        { kind: "text", x: 5, y: 4, w: 50, h: 20, valign: "top", paragraphs: [{ align: "center", runs: [{ text: "{{term.name|upper}} CARD", style: { size: 14, bold: true, font: "Cambria" } }, { text: "Done in {{term.issuedAt}}", showIf: "term.issuedAt" }] }] },
+        { kind: "line", x: 0, y: 30, w: 100, h: 1, line: { color: "#000", width: 2 } },
+        { kind: "image", x: 60, y: 2, w: 20, h: 40, image: "images.img1", rotate: 20, flipH: true },
+      ] },
+      { type: "grid", gap: 0, cols: [{ w: 1 }], rows: [{ cells: [{ text: "x" }] }] },
+    ],
+  };
+  assert.deepEqual(validateLayout(layout), []);
+  const m = expandLayout(layout, { term: { name: "First Term" }, images: { img1: "data:image/png;base64,AA" } });
+  const canvas = m.blocks[0];
+  assert.equal(canvas.kind, "canvas");
+  assert.equal(canvas.items[0].paragraphs[0].runs.length, 1); // the showIf run is hidden without issuedAt
+  assert.equal(canvas.items[0].paragraphs[0].runs[0].text, "FIRST TERM CARD");
+  assert.match(canvas.items[0].paragraphs[0].runs[0].css.fontFamily, /Cambria/);
+  assert.equal(canvas.items[2].src, "data:image/png;base64,AA");
+  assert.equal(canvas.items[2].flipH, true);
+  assert.ok(m.weight > 5);
+  const none = expandLayout(layout, { term: { name: "First" }, images: {} });
+  assert.equal(none.blocks[0].items[2].src, null);
+});

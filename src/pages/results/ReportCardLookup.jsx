@@ -10,6 +10,8 @@ import ReportCardView from "./ReportCardView";
 import SchemeReportCard from "./SchemeReportCard";
 import LayoutRenderer from "../../layout/LayoutRenderer.jsx";
 import { BUILT_IN_LAYOUTS, layoutById, defaultLayoutId } from "../../layout/index.js";
+import { listTemplates, getTemplate } from "../../api/templateApi";
+import useCardImages from "../../hooks/useCardImages";
 
 // Admin: pick a class, a student, a term and a session, and view / print the report card.
 // A school with a grading scheme gets cards drawn from the scheme (sequences, coefficients, groups)
@@ -29,8 +31,23 @@ export default function ReportCardLookup() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const designId = design || defaultLayoutId(scheme);
-  const layout = layoutById(designId);
+  const [templates, setTemplates] = useState([]);
+  const [tpl, setTpl] = useState(null); // the chosen uploaded template, with its layout
+
+  // uploaded Excel designs; the one in use is the default
+  useEffect(() => { listTemplates().then(setTemplates).catch(() => {}); }, []);
+  const activeTpl = templates.find((t) => t.isActive);
+  const designId = design || (activeTpl ? `tpl:${activeTpl.id}` : defaultLayoutId(scheme));
+  const tplId = designId.startsWith("tpl:") ? designId.slice(4) : null;
+  useEffect(() => {
+    let alive = true;
+    if (!tplId) { setTpl(null); return undefined; }
+    getTemplate(tplId).then((t) => alive && setTpl(t)).catch((e) => alive && setError(getErrorMessage(e)));
+    return () => { alive = false; };
+  }, [tplId]);
+  const images = useCardImages(tplId ? tpl : null);
+  const layout = tplId ? tpl?.layout || null : layoutById(designId);
+  const withImages = (c) => ({ ...c, images: { ...(c.images || {}), ...images } });
 
   useEffect(() => { getClasses().then(setClasses).catch((e) => setError(getErrorMessage(e))); }, []);
 
@@ -82,6 +99,7 @@ export default function ReportCardLookup() {
         {scheme && (
           <label>Card design
             <select value={designId} onChange={(e) => setDesign(e.target.value)}>
+              {templates.map((t) => <option key={t.id} value={`tpl:${t.id}`}>{t.name} (uploaded){t.isActive ? " - in use" : ""}</option>)}
               {BUILT_IN_LAYOUTS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
             </select>
           </label>
@@ -107,13 +125,13 @@ export default function ReportCardLookup() {
             </div>
             {batch.cards.map((c) => (
               <div className="lay-sheet" key={c.student.id}>
-                <LayoutRenderer layout={layout} data={c} />
+                {layout ? <LayoutRenderer layout={layout} data={withImages(c)} /> : <p className="state">Loading design...</p>}
               </div>
             ))}
           </div>
         )
       ) : card ? (
-        scheme ? <SchemeReportCard card={card} layout={layout} /> : <ReportCardView data={card} />
+        scheme ? (layout ? <SchemeReportCard card={withImages(card)} layout={layout} /> : <p className="state">Loading design...</p>) : <ReportCardView data={card} />
       ) : !error && <p className="state">Choose a student, term and session, then view the report card.</p>}
     </div>
   );

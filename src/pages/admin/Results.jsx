@@ -8,6 +8,7 @@ import ReportCardLookup from "../results/ReportCardLookup";
 import RemarksEntry from "../results/RemarksEntry";
 import TermDetails from "../results/TermDetails";
 import TranscriptLookup from "../results/TranscriptLookup";
+import CardTemplates from "../results/CardTemplates";
 import useScheme from "../../hooks/useScheme";
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { id: "remarks", label: "Remarks" },
   { id: "term", label: "Term details" },
   { id: "card", label: "Report cards" },
+  { id: "designs", label: "Card designs" },
   { id: "transcript", label: "Transcripts" },
 ];
 
@@ -61,6 +63,7 @@ export default function Results() {
       {tab === "remarks" && <RemarksEntry mode="admin" />}
       {tab === "term" && <TermDetails />}
       {tab === "card" && <ReportCardLookup />}
+      {tab === "designs" && <CardTemplates />}
       {tab === "transcript" && <TranscriptLookup />}
     </div>
   );

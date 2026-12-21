@@ -13,6 +13,7 @@
 //   blocks: [
 //     { type: "grid", gap, cellStyle, cols: [{ w, eachAssessment? }], rows: [ROW | REPEAT] },
 //     { type: "text", gap, text, style },
+//     { type: "canvas", gap, height (pt), items: [ITEM] }   (shapes floating at fixed places: text boxes, lines, pictures; made by the Excel importer)
 //     { type: "rule", gap, thickness }
 //   ]
 // }
@@ -24,6 +25,8 @@
 //   eachAssessment: the cell is repeated once per assessment of the term (SEQ1, SEQ2 ...), in step with a column of the same kind.
 //   tone: a field; true -> green "pass" class, false -> red "fail" class.
 //   legend: "subject" | "overall": the school's remark bands, written out from scheme.* (never typed in).
+// ITEM   = { kind: "text"|"box"|"line"|"image", x (% of width), y (pt), w (%), h (pt), rotate?, flipH?, valign?, fill?, line?: {color, width}, grayscale?, image?: field,
+//            paragraphs?: [{ align, runs: [{ text, style?, showIf? }] }] }
 // STYLE  = { bold, italic, size (pt), align, valign, fill, color, borders ("all"|"none"|{top,right,bottom,left}),
 //            upper, nowrap, padding (px or css), minHeight (pt), marginTop (px) }; a part may also set inline: true; precedence: block.cellStyle < row.style < cell.style.
 
@@ -160,6 +163,7 @@ export function cssOf(style = {}) {
   if (style.fill) css.background = style.fill;
   if (style.color) css.color = style.color;
   if (style.upper) css.textTransform = "uppercase";
+  if (style.font) css.fontFamily = `"${String(style.font).replace(/["\\]/g, "")}", Calibri, Carlito, Arial, sans-serif`;
   if (style.nowrap) css.whiteSpace = "nowrap";
   if (style.padding !== undefined) css.padding = scalePx(typeof style.padding === "number" ? `${style.padding}px` : style.padding);
   if (style.minHeight) css.minHeight = `calc(${style.minHeight}pt * var(--lay-scale, 1))`;
@@ -281,11 +285,31 @@ function cellContent(cell, scope, style) {
   return out;
 }
 
+function expandCanvas(block, data) {
+  const items = (block.items || []).map((item) => {
+    const out = { kind: item.kind, x: item.x, y: item.y, w: item.w, h: item.h, rotate: item.rotate || 0, flipH: !!item.flipH, valign: item.valign || "top", fill: item.fill || null, grayscale: !!item.grayscale };
+    if (item.line) out.line = { color: item.line.color || "#000", width: Number(item.line.width) || 0.75 };
+    if (item.image) {
+      const src = resolvePath(item.image, data);
+      out.src = isBlank(src) ? null : String(src);
+    }
+    if (item.paragraphs) {
+      out.paragraphs = item.paragraphs.map((p) => ({
+        align: p.align || "left",
+        runs: (p.runs || []).filter((r) => !r.showIf || truthy(r.showIf, data)).map((r) => ({ text: renderTemplate(r.text, data), css: cssOf(r.style) })),
+      }));
+    }
+    return out;
+  });
+  return { kind: "canvas", gap: block.gap ?? 0, heightPt: Number(block.height) || 0, items };
+}
+
 function expandBlock(block, blockIndex, data, warnings) {
   if (block.type === "rule") return { kind: "rule", gap: block.gap ?? 4, thickness: block.thickness || 2 };
   if (block.type === "text") {
     return { kind: "text", gap: block.gap ?? 4, text: renderTemplate(block.text, data), css: cssOf(block.style) };
   }
+  if (block.type === "canvas") return expandCanvas(block, data);
   if (block.type !== "grid") {
     warnings.push(`Block ${blockIndex + 1}: unknown type "${block.type}".`);
     return null;
@@ -358,6 +382,7 @@ export function estimateWeight(blocks) {
   for (const b of blocks) {
     w += (b.gap || 0) / 20;
     if (b.kind === "rule") w += 0.2;
+    else if (b.kind === "canvas") w += b.heightPt / 11;
     else if (b.kind === "text") w += 1.3;
     else {
       for (const r of b.rows) {
@@ -435,7 +460,7 @@ export function validateLayout(layout, { assessments = [{ key: "A" }] } = {}) {
           checkText(p.text, cellScope, w);
           if (p.showIf) checkText(`{{${String(p.showIf).replace(/^!/, "")}}}`, cellScope, `${w} (showIf)`);
         }
-        if (cell.image && !CARD_PATHS.has(cell.image)) problems.push(`${w}: unknown image field "${cell.image}".`);
+        if (cell.image && !CARD_PATHS.has(cell.image) && !/^images\.[A-Za-z0-9_]+$/.test(cell.image)) problems.push(`${w}: unknown image field "${cell.image}".`);
         if (cell.legend && !["subject", "overall"].includes(cell.legend)) problems.push(`${w}: unknown legend "${cell.legend}".`);
         if (cell.tone && !CARD_PATHS.has(cell.tone)) problems.push(`${w}: unknown tone field "${cell.tone}".`);
       }
@@ -448,6 +473,13 @@ export function validateLayout(layout, { assessments = [{ key: "A" }] } = {}) {
       if (!Array.isArray(b.cols) || !b.cols.length) problems.push(`${where}: a grid needs "cols".`);
       else if (b.cols.some((c) => !(Number(c.w) > 0))) problems.push(`${where}: every column needs a width above 0.`);
       walkRows(b.rows, new Set(), where);
+    } else if (b.type === "canvas") {
+      for (const [k, item] of (b.items || []).entries()) {
+        const w = `${where}, item ${k + 1}`;
+        if (!["text", "box", "line", "image"].includes(item.kind)) problems.push(`${w}: unknown kind "${item.kind}".`);
+        if (item.image && !CARD_PATHS.has(item.image) && !/^images\.[A-Za-z0-9_]+$/.test(item.image)) problems.push(`${w}: unknown image field "${item.image}".`);
+        for (const p of item.paragraphs || []) for (const r of p.runs || []) checkText(r.text, new Set(), w);
+      }
     } else if (b.type === "text") checkText(b.text, new Set(), where);
     else if (b.type !== "rule") problems.push(`${where}: unknown type "${b.type}".`);
   });

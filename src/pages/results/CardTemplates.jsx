@@ -128,7 +128,7 @@ export default function CardTemplates() {
       {message && <p className="notice" role="status">{message}</p>}
 
       {list.length === 0 ? <p className="state">No uploaded designs yet.</p> : (
-        <table className="table">
+        <div className="table-wrap"><table className="table">
           <thead><tr><th>Name</th><th>Sheet</th><th>Status</th><th>Notes</th><th /></tr></thead>
           <tbody>
             {list.map((t) => (
@@ -145,7 +145,7 @@ export default function CardTemplates() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
 
       {detail && (

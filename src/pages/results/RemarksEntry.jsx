@@ -134,7 +134,7 @@ export default function RemarksEntry({ mode }) {
               {" "}Up to {MAX_REMARK} characters each. {dirtyCount > 0 && <strong>{dirtyCount} unsaved</strong>}
             </p>
             <div className="table-wrap">
-              <table className="table remarks-table">
+              <table className="table remarks-table cards">
                 <thead>
                   <tr><th>Student</th><th>Class teacher's remark</th>{!isTeacher && <th>Principal's remark</th>}</tr>
                 </thead>

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { expandLayout } from "./layoutEngine.js";
 
 function Parts({ parts }) {
@@ -89,15 +89,26 @@ function Canvas({ block, gap, edit }) {
 export default function LayoutRenderer({ layout, data, edit = null }) {
   const model = useMemo(() => expandLayout(layout, data), [layout, data]);
   const { page } = model;
+  // On narrow screens the whole card is scaled down to fit (screen only; printing is unchanged).
+  const box = useRef(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    if (edit || !box.current || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(([e]) => e.contentRect.width && setFit(Math.min(1, e.contentRect.width / 760)));
+    ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [!edit]);
   const vars = {
     fontFamily: page.fontFamily,
     fontSize: `calc(${page.fontSize}pt * var(--lay-scale, 1))`,
     "--lay-scale": page.scale,
     "--lay-print-scale": page.printScale,
+    "--fit": fit,
   };
 
   return (
-    <div className="lay" style={vars}>
+    <div className="lay-fit" ref={box}>
+    <div className={"lay" + (!edit && fit < 1 ? " is-fitted" : "")} style={vars}>
       <style>{`@page { size: ${page.size} ${page.orientation}; margin: ${page.marginMm}mm; }`}</style>
       {model.blocks.map((b, i) => {
         const gap = { marginTop: `${b.gap}px` };
@@ -117,6 +128,7 @@ export default function LayoutRenderer({ layout, data, edit = null }) {
           </table>
         );
       })}
+    </div>
     </div>
   );
 }

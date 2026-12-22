@@ -179,7 +179,7 @@ export default function SchemeMarksEntry({ mode }) {
           </p>
           {notice && <p className="notice" role="status">{notice}</p>}
           <div className="table-wrap">
-            <table className="table">
+            <table className="table marks">
               <thead>
                 <tr>
                   <th>#</th><th>Name</th><th>Admission No.</th>

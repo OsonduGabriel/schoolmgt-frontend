@@ -257,7 +257,7 @@ export default function AttendanceManager({ canDelete = false, assignedOnly = fa
           </div>
 
           <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <table className="att" style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
                   <th style={ui.th}>Admission no.</th>

@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
 
 // TEMPORARY shared shell (sidebar + top bar) for every role, built on the
@@ -7,15 +8,26 @@ import useAuth from "../hooks/useAuth";
 //   links: [{ to, label, end? }]   base: "/admin" (the role's home; password lives at `${base}/password`)
 export default function RoleLayout({ title, links, base }) {
   const { user, school, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <div className="shell">
-      <aside className="shell__side">
+      {open && <div className="shell__backdrop" onClick={() => setOpen(false)} />}
+      <aside id="side-menu" className={"shell__side" + (open ? " is-open" : "")}>
         <div className="shell__logo">PandaEdu</div>
         {school && <div className="shell__school" title={school.name}>{school.name}</div>}
         <nav>
           {links.map((l) => (
-            <NavLink key={l.to} to={l.to} end={l.end}
+            <NavLink key={l.to} to={l.to} end={l.end} onClick={() => setOpen(false)}
               className={({ isActive }) => "shell__link" + (isActive ? " is-active" : "")}>
               {l.label}
             </NavLink>
@@ -24,6 +36,8 @@ export default function RoleLayout({ title, links, base }) {
       </aside>
       <div className="shell__main">
         <header className="shell__top">
+          <button type="button" className="shell__menu" aria-label="Menu" aria-controls="side-menu"
+            aria-expanded={open} onClick={() => setOpen(!open)}>&#9776;</button>
           <h1>{title}</h1>
           <div>
             <span>{user.firstName} {user.lastName}</span>

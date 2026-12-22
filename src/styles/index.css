@@ -347,3 +347,18 @@ div.dash-stat:hover { transform: none; box-shadow: 0 6px 24px rgba(15,31,61,.08)
   .lay-sheet { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; break-after: page; page-break-after: always; }
   .lay-sheet:last-child { break-after: auto; page-break-after: auto; }
 }
+
+/* ---- card designer ---- */
+.designer { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.designer__card { margin: 0; overflow-x: auto; }
+.designer__card .lay { min-width: 680px; }
+.designer__panel { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+.designer__panel textarea, .designer__panel select { width: 100%; }
+.designer__list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-direction: column; gap: 4px; }
+.designer__list .btn { width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lay-pick { cursor: pointer; }
+.lay-pick:hover { outline: 2px solid #3b82f6; outline-offset: -2px; }
+.lay-pick.is-selected { outline: 3px solid #f97316 !important; outline-offset: -3px; }
+.lay-pick.is-flagged { outline: 2px dashed #eab308; outline-offset: -2px; }
+@media (max-width: 1000px) { .designer { grid-template-columns: 1fr; } .designer__panel { position: static; max-height: none; } }
+@media print { .lay-pick { outline: none !important; } }

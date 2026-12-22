@@ -17,6 +17,8 @@ export const uploadTemplate = async (file, { name, sheetName } = {}) =>
 
 export const getTemplateSheets = async (id) => (await api.get(`/templates/${id}/sheets`)).data.data;
 export const reimportTemplate = async (id, sheetName) => (await api.post(`/templates/${id}/reimport`, { sheetName }, { timeout: 90000 })).data.data;
+// the layout after it was edited in the card designer
+export const saveTemplateLayout = async (id, layout) => (await api.put(`/templates/${id}/layout`, { layout })).data.data;
 export const renameTemplate = async (id, name) => (await api.put(`/templates/${id}`, { name })).data.data;
 export const activateTemplate = async (id) => (await api.post(`/templates/${id}/activate`)).data.data;
 export const deactivateTemplates = async () => (await api.post("/templates/deactivate")).data;

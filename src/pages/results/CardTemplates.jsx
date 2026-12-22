@@ -6,6 +6,7 @@ import {
 import { listAssets, uploadAsset, deleteAsset, ASSET_KINDS, MAX_IMAGE_BYTES, fetchAssetUrl } from "../../api/assetApi";
 import { getErrorMessage } from "../../api/api";
 import ConfirmModal from "../../components/ConfirmModal";
+import CardDesigner from "./CardDesigner";
 
 function Pictures() {
   const [assets, setAssets] = useState([]);
@@ -69,6 +70,7 @@ export default function CardTemplates() {
   const [busy, setBusy] = useState(false);
   const [name, setName] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [designing, setDesigning] = useState(null); // the template being edited
   const fileRef = useRef(null);
 
   const load = useCallback(async () => setList(await listTemplates()), []);
@@ -95,6 +97,10 @@ export default function CardTemplates() {
     const t = await run(() => uploadTemplate(file, { name }), "Template imported. Check the notes below, then use it from Report cards > Card design, or make it the active design.");
     if (t) { setName(""); setDetail(t); setSheets(await getTemplateSheets(t.id).catch(() => [])); }
     if (fileRef.current) fileRef.current.value = "";
+  }
+
+  if (designing) {
+    return <CardDesigner template={designing} onClose={() => setDesigning(null)} onSaved={(t) => { setDesigning(t); setDetail(t); load(); }} />;
   }
 
   if (!list) return error ? <p className="form-error" role="alert">{error}</p> : <p className="state">Loading...</p>;
@@ -149,6 +155,7 @@ export default function CardTemplates() {
           {detail.report?.table ? (
             <p className="hint">Subject table found: {detail.report.table.groups} group heading(s), {detail.report.table.assessmentColumns} sequence column(s), grand total {detail.report.table.grandTotal ? "yes" : "no"}. Preview it with a real student under Report cards &gt; Card design.</p>
           ) : <p className="notice notice--warn">No subject table was found, so this card would show no marks.</p>}
+          {detail.report?.edited && <p className="notice notice--warn">This design was edited. Choosing another sheet or importing again replaces your edits with the Excel version.</p>}
           {detail.warnings.length > 0 && (<><strong>To check</strong><ul>{detail.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul></>)}
           {detail.notes.length > 0 && (<><strong>Good to know</strong><ul>{detail.notes.map((w, i) => <li key={i}>{w}</li>)}</ul></>)}
           {sheets.length > 1 && (
@@ -159,6 +166,7 @@ export default function CardTemplates() {
             </label>
           )}
           <div className="actions">
+            <button className="btn btn--primary btn--sm" onClick={() => setDesigning(detail)}>Edit the design</button>
             <button className="btn btn--outline btn--sm" onClick={async () => { const n = window.prompt("New name", detail.name); if (n && n.trim()) { const r = await run(() => renameTemplate(detail.id, n.trim())); if (r) setDetail({ ...detail, name: r.name }); } }}>Rename</button>
             <button className="btn btn--outline btn--sm" onClick={() => setDetail(null)}>Close</button>
           </div>

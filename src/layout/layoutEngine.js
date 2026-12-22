@@ -285,9 +285,9 @@ function cellContent(cell, scope, style) {
   return out;
 }
 
-function expandCanvas(block, data) {
-  const items = (block.items || []).map((item) => {
-    const out = { kind: item.kind, x: item.x, y: item.y, w: item.w, h: item.h, rotate: item.rotate || 0, flipH: !!item.flipH, valign: item.valign || "top", fill: item.fill || null, grayscale: !!item.grayscale };
+function expandCanvas(block, data, blockIndex = 0) {
+  const items = (block.items || []).map((item, itemIndex) => {
+    const out = { at: `b${blockIndex}:i${itemIndex}`, kind: item.kind, x: item.x, y: item.y, w: item.w, h: item.h, rotate: item.rotate || 0, flipH: !!item.flipH, valign: item.valign || "top", fill: item.fill || null, grayscale: !!item.grayscale };
     if (item.line) out.line = { color: item.line.color || "#000", width: Number(item.line.width) || 0.75 };
     if (item.image) {
       const src = resolvePath(item.image, data);
@@ -309,7 +309,7 @@ function expandBlock(block, blockIndex, data, warnings) {
   if (block.type === "text") {
     return { kind: "text", gap: block.gap ?? 4, text: renderTemplate(block.text, data), css: cssOf(block.style) };
   }
-  if (block.type === "canvas") return expandCanvas(block, data);
+  if (block.type === "canvas") return expandCanvas(block, data, blockIndex);
   if (block.type !== "grid") {
     warnings.push(`Block ${blockIndex + 1}: unknown type "${block.type}".`);
     return null;
@@ -322,18 +322,19 @@ function expandBlock(block, blockIndex, data, warnings) {
   const rows = [];
   const carry = new Array(total).fill(0); // columns still taken by a cell with rowSpan from an earlier row
 
-  const emitRow = (row, scope) => {
+  // src says where a cell sits in the layout JSON (block : row path : cell), so a designer can edit it
+  const emitRow = (row, scope, path) => {
     const style = mergeStyle(block.cellStyle, row.style);
     // cells first, so spans can be resolved against what the row really holds
     const raw = [];
-    for (const cell of row.cells || []) {
+    (row.cells || []).forEach((cell, cellIndex) => {
       if (cell.eachAssessment) {
         for (const a of assessments) {
           const s2 = { ...scope, assessment: a, score: scope.subject?.scores ? scope.subject.scores[a.key] : undefined };
-          raw.push({ cell, scope: s2, each: true });
+          raw.push({ cell, cellIndex, scope: s2, each: true });
         }
-      } else raw.push({ cell, scope, each: false });
-    }
+      } else raw.push({ cell, cellIndex, scope, each: false });
+    });
     const taken = carry.filter((n) => n > 0).length;
     const fixed = raw.reduce((sum, r) => sum + (r.each || r.cell.span === "rest" ? (r.each ? 1 : 0) : spanOf(r.cell.span, { total, free: 0, assessmentCount })), 0);
     const free = total - taken - fixed;
@@ -347,7 +348,7 @@ function expandBlock(block, blockIndex, data, warnings) {
       const colSpan = r.each ? 1 : spanOf(r.cell.span, { total, free, assessmentCount });
       const rowSpan = Math.max(1, Number(r.cell.rowSpan) || 1);
       const content = cellContent(r.cell, r.scope, mergeStyle(style, r.cell.style));
-      out.push({ colSpan, rowSpan, ...content });
+      out.push({ colSpan, rowSpan, src: `b${blockIndex}:${path.join(".")}:${r.cellIndex}`, unmapped: r.cell.unmapped || null, ...content });
       placed.push({ col, colSpan, rowSpan });
       col += colSpan;
       used += colSpan;
@@ -362,16 +363,16 @@ function expandBlock(block, blockIndex, data, warnings) {
     rows.push({ heightPt: row.height || null, cells: out });
   };
 
-  const walk = (items, scope) => {
-    for (const item of items || []) {
-      if (item.showIf && !truthy(item.showIf, scope)) continue;
+  const walk = (items, scope, path) => {
+    (items || []).forEach((item, index) => {
+      if (item.showIf && !truthy(item.showIf, scope)) return;
       if (item.repeat) {
         const key = item.repeat === "groups" ? "group" : "subject";
-        for (const el of listFor(item.repeat, scope)) walk(item.rows, { ...scope, [key]: el });
-      } else emitRow(item, scope);
-    }
+        for (const el of listFor(item.repeat, scope)) walk(item.rows, { ...scope, [key]: el }, [...path, index]);
+      } else emitRow(item, scope, [...path, index]);
+    });
   };
-  walk(block.rows, data);
+  walk(block.rows, data, []);
 
   return { kind: "grid", gap: block.gap ?? 6, widths, rows };
 }

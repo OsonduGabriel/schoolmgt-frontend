@@ -2,11 +2,13 @@ import { useState } from "react";
 import MarksEntry from "../results/MarksEntry";
 import SchemeMarksEntry from "../results/SchemeMarksEntry";
 import RemarksEntry from "../results/RemarksEntry";
+import ConductEntry from "../results/ConductEntry";
 import useScheme from "../../hooks/useScheme";
 
 const TABS = [
   { id: "entry", label: "Enter marks" },
   { id: "remarks", label: "Remarks" },
+  { id: "conduct", label: "Discipline & attendance" },
 ];
 
 // Teachers enter marks for the subjects and classes they are assigned to, and write the class
@@ -29,6 +31,7 @@ export default function TeacherResults() {
       {tab === "entry" && (loading ? <p className="state">Loading...</p>
         : scheme ? <SchemeMarksEntry mode="teacher" /> : <MarksEntry mode="teacher" />)}
       {tab === "remarks" && <RemarksEntry mode="teacher" />}
+      {tab === "conduct" && <ConductEntry />}
     </div>
   );
 }

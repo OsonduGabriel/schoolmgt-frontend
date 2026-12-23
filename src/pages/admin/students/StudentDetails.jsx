@@ -3,6 +3,7 @@ import { classLabel } from "../../../api/classApi";
 import { createStudentAccount } from "../../../api/studentApi";
 import { getErrorMessage } from "../../../api/api";
 import Modal from "./Modal";
+import { rollNumber } from "../../../layout/format.js";
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { dateStyle: "medium" }) : "-");
 
@@ -16,6 +17,8 @@ export default function StudentDetails({ student, classObj, onClose, onAccountCr
   const rows = [
     ["Full name", `${student.firstName} ${student.lastName}`],
     ["Admission number", student.admissionNumber],
+    ["Roll No", rollNumber(student.admissionNumber) || "-"],
+    ["Repeater", student.repeater ? "Yes" : "No"],
     ["Email", student.email || "-"],
     ["Gender", student.gender],
     ["Date of birth", fmt(student.dateOfBirth)],

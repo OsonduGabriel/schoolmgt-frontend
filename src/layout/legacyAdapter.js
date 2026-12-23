@@ -34,7 +34,11 @@ export function legacyToCard(old, fallbackSchool = null, today = new Date().toIS
       gender: old.student.gender,
       admissionNumber: old.student.admissionNumber,
       className: old.student.className,
+      rollNo: old.student.rollNo,
+      repeater: old.student.repeater,
+      classMaster: old.student.classMaster,
     },
+    discipline: old.discipline || {},
     scheme: {
       passMark: old.passMark,
       subjectBands: (old.gradingScale || []).map((g) => ({ minPercent: g.min, label: g.grade, remark: g.remark })),

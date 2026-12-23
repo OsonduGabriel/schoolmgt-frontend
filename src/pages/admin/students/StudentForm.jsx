@@ -4,10 +4,11 @@ import { createStudent, createStudentWithAccount, updateStudent } from "../../..
 import { getErrorMessage } from "../../../api/api";
 import { classLabel } from "../../../api/classApi";
 import Modal from "./Modal";
+import { rollNumber } from "../../../layout/format.js";
 
 const empty = {
   firstName: "", lastName: "", gender: "", dateOfBirth: "",
-  admissionNumber: "", email: "", classId: "",
+  admissionNumber: "", email: "", classId: "", repeater: false,
 };
 
 // student = null -> add mode. student = object -> edit mode.
@@ -47,6 +48,7 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
         const saved = await updateStudent(student.id, {
           firstName: form.firstName.trim(), lastName: form.lastName.trim(),
           gender: form.gender, dateOfBirth: form.dateOfBirth, classId: form.classId,
+          repeater: Boolean(form.repeater),
           ...(!emailLocked && hasEmail ? { email: form.email.trim() } : {}),
         });
         return onSaved(saved, true, null);
@@ -56,6 +58,7 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
         gender: form.gender, dateOfBirth: form.dateOfBirth,
         admissionNumber: form.admissionNumber.trim(),
         classId: form.classId,
+        repeater: Boolean(form.repeater),
         ...(hasEmail ? { email: form.email.trim() } : {}),
       };
       if (createLogin && hasEmail) {
@@ -84,11 +87,17 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
         <label>Date of birth<input type="date" name="dateOfBirth" value={form.dateOfBirth} onChange={set} /></label>
         <label>Admission number
           <input name="admissionNumber" value={form.admissionNumber} onChange={set} disabled={isEdit} />
+          {rollNumber(form.admissionNumber) && <small className="hint">Roll No on the report card: {rollNumber(form.admissionNumber)}</small>}
         </label>
         <label>Email (optional)
           <input type="email" name="email" value={form.email} onChange={set} disabled={emailLocked} />
         </label>
-        <label className="span2">Class
+        <label>Repeater
+          <select value={form.repeater ? "yes" : "no"} onChange={(e) => setForm((f) => ({ ...f, repeater: e.target.value === "yes" }))}>
+            <option value="no">No</option><option value="yes">Yes</option>
+          </select>
+        </label>
+        <label>Class
           <select name="classId" value={form.classId} onChange={set}>
             <option value="">Select class</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}

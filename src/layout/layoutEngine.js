@@ -44,7 +44,7 @@ export const FIELD_CATALOGUE = [
   ["student.fullName", "Full names"], ["student.firstName", "First name"], ["student.lastName", "Last name"],
   ["student.dateOfBirth", "Date of birth"], ["student.gender", "Gender"], ["student.sex", "Sex (first letter)"],
   ["student.admissionNumber", "Registration number"], ["student.className", "Class"], ["student.rollNo", "Roll number"],
-  ["student.repeater", "Repeater"],
+  ["student.repeater", "Repeater"], ["student.classMaster", "Class master"],
   ["scheme.name", "Grading scheme"], ["scheme.overallMax", "Maximum of the average"], ["scheme.passMark", "Pass mark"],
   ["scheme.subjectPassMark", "Subject pass mark"], ["scheme.honourRollMin", "Honour roll average"],
   ["summary.classSize", "Class size"], ["summary.subjectMax", "Maximum of one subject (before coefficient)"],

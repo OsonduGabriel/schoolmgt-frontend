@@ -15,3 +15,9 @@ export function ordinal(n) {
   if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
   return `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"}`;
 }
+
+// Roll number = last two digits of the registration number (same rule as the server: utils/reportData.js)
+export function rollNumber(admissionNumber) {
+  const digits = /(\d+)\D*$/.exec(String(admissionNumber ?? ""))?.[1];
+  return digits ? digits.slice(-2).padStart(2, "0") : null;
+}

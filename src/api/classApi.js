@@ -14,6 +14,10 @@ export const createClass = async (body) => (await api.post("/classes", body)).da
 // body: any of { name, arm, capacity }  (admin only)
 export const updateClass = async (id, body) => (await api.put(`/classes/${id}`, body)).data.data;
 
+// teacherId = a teacher id, or null to remove the class master (admin only)
+export const setClassMaster = async (id, teacherId) =>
+  (await api.put(`/classes/${id}/class-master`, { teacherId })).data.data;
+
 // Fails with a 400 if the class still has students (the page shows the message).
 export const deleteClass = async (id) => {
   await api.delete(`/classes/${id}`);

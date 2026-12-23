@@ -65,6 +65,11 @@ export function buildClassicLayout({ name, withGrade }) {
             { text: "Sex:", style: { color: "#333" } }, { text: "{{student.sex}}" },
             { text: "Academic year:", style: { color: "#333" } }, { text: "{{term.session}}" },
           ] },
+          { cells: [
+            { text: "Roll no:", style: { color: "#333" } }, { text: "{{student.rollNo}}" },
+            { text: "Repeater:", style: { color: "#333" } }, { text: "{{student.repeater|yesno}}" },
+            { text: "Class master:", style: { color: "#333" } }, { text: "{{student.classMaster}}" },
+          ] },
         ],
       },
       {
@@ -112,6 +117,19 @@ export function buildClassicLayout({ name, withGrade }) {
           ] },
           { cells: [
             { text: withGrade ? "Grade" : "Appreciation", style: LABEL }, { text: "{{summary.appreciation}}", style: VALUE },
+          ] },
+        ],
+      },
+      {
+        type: "grid", gap: 8,
+        cellStyle: { borders: "all", align: "center", size: 8.25, padding: "2px 4px" },
+        cols: [{ w: 1 }, { w: 1 }, { w: 1 }, { w: 1 }, { w: 1 }],
+        rows: [
+          { style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "DISCIPLINE", span: "all" }] },
+          { style: { bold: true }, cells: [{ text: "Punishment" }, { text: "Total absences" }, { text: "Lateness (hours)" }, { text: "Suspension (days)" }, { text: "Dismissal" }] },
+          { height: 16, cells: [
+            { text: "{{discipline.punishment}}" }, { text: "{{discipline.absences}}" }, { text: "{{discipline.lateness}}" },
+            { text: "{{discipline.suspension}}" }, { text: "{{discipline.dismissal}}" },
           ] },
         ],
       },

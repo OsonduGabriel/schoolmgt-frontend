@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getClasses, deleteClass, classLabel } from "../../api/classApi";
+import { getClasses, deleteClass, classLabel, setClassMaster } from "../../api/classApi";
 import { getStudents } from "../../api/studentApi";
+import { getTeachers, teacherName } from "../../api/teacherApi";
 import { getErrorMessage } from "../../api/api";
 import ClassForm from "./classes/ClassForm";
 import ClassStudents from "./classes/ClassStudents";
@@ -9,6 +10,9 @@ import ConfirmModal from "../../components/ConfirmModal";
 export default function Classes() {
   const [classes, setClasses] = useState([]);
   const [students, setStudents] = useState([]);
+  const [teachers, setTeachers] = useState([]);
+  const [savingMaster, setSavingMaster] = useState("");
+  const [masterError, setMasterError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [keyword, setKeyword] = useState("");
@@ -20,8 +24,9 @@ export default function Classes() {
     setLoading(true);
     setError("");
     try {
-      const [cls, stu] = await Promise.all([getClasses(), getStudents()]);
+      const [cls, stu, tea] = await Promise.all([getClasses(), getStudents(), getTeachers()]);
       setClasses(cls);
+      setTeachers(tea);
       setStudents(stu);
     } catch (e) {
       setError(getErrorMessage(e));
@@ -46,9 +51,23 @@ export default function Classes() {
   const flash = (msg) => { setNotice(msg); setTimeout(() => setNotice(""), 3500); };
   const close = () => setModal(null);
 
+  async function chooseMaster(cls, teacherId) {
+    setSavingMaster(cls.id);
+    setMasterError("");
+    try {
+      const saved = await setClassMaster(cls.id, teacherId || null);
+      setClasses((list) => list.map((c) => (c.id === saved.id ? saved : c)));
+      flash(teacherId ? `Class master of ${classLabel(cls)} saved.` : `${classLabel(cls)} has no class master now.`);
+    } catch (e) {
+      setMasterError(getErrorMessage(e));
+    } finally {
+      setSavingMaster("");
+    }
+  }
+
   function onSaved(saved, wasEdit) {
     setClasses((list) => {
-      const next = wasEdit ? list.map((c) => (c.id === saved.id ? saved : c)) : [...list, saved];
+      const next = wasEdit ? list.map((c) => (c.id === saved.id ? { ...c, ...saved } : c)) : [...list, saved];
       return next.sort((a, b) => classLabel(a).localeCompare(classLabel(b), undefined, { numeric: true }));
     });
     close();
@@ -75,6 +94,7 @@ export default function Classes() {
       </div>
 
       {notice && <p className="notice" role="status">{notice}</p>}
+      {masterError && <p className="form-error" role="alert">{masterError}</p>}
 
       {loading ? (
         <p className="state">Loading classes...</p>
@@ -89,7 +109,7 @@ export default function Classes() {
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Class</th><th>Students</th><th>Capacity</th><th>Actions</th></tr>
+              <tr><th>Class</th><th>Class master</th><th>Students</th><th>Capacity</th><th>Actions</th></tr>
             </thead>
             <tbody>
               {visible.map((c) => {
@@ -98,6 +118,14 @@ export default function Classes() {
                 return (
                   <tr key={c.id}>
                     <td>{classLabel(c)}</td>
+                    <td>
+                      <select className="class-master" value={c.classMasterId || ""} disabled={savingMaster === c.id}
+                        aria-label={`Class master of ${classLabel(c)}`}
+                        onChange={(e) => chooseMaster(c, e.target.value)}>
+                        <option value="">Not assigned</option>
+                        {teachers.map((t) => <option key={t.id} value={t.id}>{teacherName(t)}</option>)}
+                      </select>
+                    </td>
                     <td>{count}{full ? " (full)" : ""}</td>
                     <td>{c.capacity ?? "-"}</td>
                     <td className="row-actions">

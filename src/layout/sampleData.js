@@ -24,7 +24,7 @@ export function sampleCard(overrides = {}) {
   return {
     school: { name: "Your School Name", address: "Your address", phone: "670 000 000", email: "school@example.com" },
     term: { name: "First Term", session: "2026/2027", issuedOn: "2026-12-15", issuedAt: "Your town", resumesOn: "2027-01-04" },
-    student: { id: "sample", fullName: "Sample Student Name", gender: "Female", dateOfBirth: "2012-03-04", admissionNumber: "S26F1012", className: "FORM 1", rollNo: 12, repeater: false },
+    student: { id: "sample", fullName: "Sample Student Name", gender: "Female", dateOfBirth: "2012-03-04", admissionNumber: "S26F1012", className: "FORM 1", rollNo: "12", repeater: false, classMaster: "Sample Class Master" },
     assessments: [{ key: "SEQ1", label: "SEQ1", maxScore: 20 }, { key: "SEQ2", label: "SEQ2", maxScore: 20 }],
     scheme: {
       overallMax: 20, passMark: 10, name: "Sample",
@@ -34,7 +34,7 @@ export function sampleCard(overrides = {}) {
     groups, subjects: groups.flatMap((g) => g.subjects),
     summary: { hasResults: true, classSize: 16, grandTotal: 273.5, maxTotal: 560, totalCoef: 29, average: 12.28, positionOrdinal: "9th", position: 9, passedSubjects: 6, subjectCount: 8, passed: true, appreciation: "AVERAGE", honourRoll: false, workHardIn: ["Mathematics"] },
     profile: { percentPassed: 75, average: 12.11, highest: 16.68, lowest: 8.02 },
-    remarks: { teacher: "", principal: "" }, discipline: {},
+    remarks: { teacher: "", principal: "" }, discipline: { absences: 2, lateness: 1 },
     images: {},
     ...overrides,
   };

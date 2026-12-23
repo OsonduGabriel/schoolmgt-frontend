@@ -37,7 +37,7 @@ export const FRANKVIC_LAYOUT = {
     {
       type: "grid", gap: 4,
       cellStyle: { borders: "all", align: "left", padding: "2px 5px" },
-      cols: [{ w: 16 }, { w: 30 }, { w: 9 }, { w: 16 }, { w: 9 }, { w: 20 }],
+      cols: [{ w: 16 }, { w: 27 }, { w: 10 }, { w: 15 }, { w: 15 }, { w: 17 }],
       rows: [
         { cells: [
           { text: "FULL NAMES", style: LABEL }, { text: "{{student.fullName}}", span: 3, style: { bold: true, upper: true } },
@@ -52,6 +52,11 @@ export const FRANKVIC_LAYOUT = {
           { text: "ACADEMIC YEAR", style: LABEL }, { text: "{{term.session}}" },
           { text: "TERM", style: LABEL }, { text: "{{term.name}}" },
           { text: "CLASS SIZE", style: LABEL }, { text: "{{summary.classSize}}" },
+        ] },
+        { cells: [
+          { text: "ROLL NO", style: LABEL }, { text: "{{student.rollNo}}" },
+          { text: "REPEATER", style: LABEL }, { text: "{{student.repeater|yesno}}" },
+          { text: "CLASS MASTER", style: LABEL }, { text: "{{student.classMaster}}" },
         ] },
       ],
     },

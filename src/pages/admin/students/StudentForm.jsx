@@ -4,6 +4,7 @@ import { createStudent, createStudentWithAccount, updateStudent } from "../../..
 import { getErrorMessage } from "../../../api/api";
 import { classLabel } from "../../../api/classApi";
 import Modal from "./Modal";
+import { STUDENT_ACCESS_OPEN } from "../../../utils/studentAccess";
 import { rollNumber } from "../../../layout/format.js";
 
 const empty = {
@@ -20,7 +21,7 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   // Add mode: create the student's login together with the student (recommended)
-  const [createLogin, setCreateLogin] = useState(true);
+  const [createLogin, setCreateLogin] = useState(STUDENT_ACCESS_OPEN);
 
   const set = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -104,7 +105,7 @@ export default function StudentForm({ student, classes, onClose, onSaved }) {
           </select>
           {classes.length === 0 && (<small className="hint">No classes yet. <Link to="/admin/classes">Create a class first</Link>, then come back.</small>)}
         </label>
-        {!isEdit && (
+        {!isEdit && STUDENT_ACCESS_OPEN && (
           <label className="span2 check">
             <input type="checkbox" checked={createLogin && hasEmail} disabled={!hasEmail}
               onChange={(e) => setCreateLogin(e.target.checked)} />

@@ -7,14 +7,15 @@ import TermSession from "./TermSession";
 
 const FIELDS = [
   { key: "punishment", label: "Punishment", text: true },
-  { key: "absences", label: "Total absences" },
+  { key: "absences", label: "Times absent", whole: true },
   { key: "lateness", label: "Lateness (hours)" },
   { key: "suspension", label: "Suspension (days)" },
   { key: "dismissal", label: "Dismissal", text: true },
 ];
 
 const toText = (v) => (v === null || v === undefined ? "" : String(v));
-const invalid = (field, value) => !field.text && value.trim() !== "" && !(Number(value) >= 0 && Number(value) <= 10000);
+const invalid = (field, value) => !field.text && value.trim() !== ""
+  && !(Number(value) >= 0 && Number(value) <= 10000 && (!field.whole || Number.isInteger(Number(value))));
 
 // Discipline and attendance for the report cards of one class. The server lists only the
 // classes this person may use: all for an admin, their own for a class master.
@@ -70,6 +71,15 @@ export default function ConductEntry() {
     setRows((list) => list.map((r) => (r.student.id === studentId ? { ...r, values: { ...r.values, [key]: value } } : r)));
   }
 
+  // End of term: everyone starts as present (0), then only the absent students need a number.
+  // Numbers already entered are kept.
+  const unmarked = rows ? rows.filter((r) => r.values.absences.trim() === "").length : 0;
+
+  function markAllPresent() {
+    setNotice("");
+    setRows((list) => list.map((r) => (r.values.absences.trim() === "" ? { ...r, values: { ...r.values, absences: "0" } } : r)));
+  }
+
   async function save() {
     setError("");
     setNotice("");
@@ -120,6 +130,10 @@ export default function ConductEntry() {
               These are printed on each report card. A box left empty stays blank on the card; type 0 to print 0.
               {dirty.length > 0 && <strong> {dirty.length} unsaved</strong>}
             </p>
+            <div className="toolbar">
+              <button className="btn btn--outline" onClick={markAllPresent} disabled={saving || unmarked === 0}>Mark all present</button>
+              <span className="hint">Then change 0 to the number of times a student was absent, and save.</span>
+            </div>
             <div className="table-wrap">
               <table className="table conduct-table">
                 <thead>
@@ -144,7 +158,7 @@ export default function ConductEntry() {
                 </tbody>
               </table>
             </div>
-            {hasInvalid && <p className="form-error" role="alert">Absences, lateness and suspension must be numbers, 0 or more.</p>}
+            {hasInvalid && <p className="form-error" role="alert">Times absent must be a whole number. Lateness and suspension must be numbers, 0 or more.</p>}
             <div className="toolbar">
               <button className="btn btn--primary" onClick={save} disabled={saving || dirty.length === 0 || hasInvalid}>
                 {saving ? "Saving..." : "Save"}

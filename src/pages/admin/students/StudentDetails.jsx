@@ -3,6 +3,7 @@ import { classLabel } from "../../../api/classApi";
 import { createStudentAccount } from "../../../api/studentApi";
 import { getErrorMessage } from "../../../api/api";
 import Modal from "./Modal";
+import { STUDENT_ACCESS_OPEN } from "../../../utils/studentAccess";
 import { rollNumber } from "../../../layout/format.js";
 
 const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { dateStyle: "medium" }) : "-");
@@ -23,7 +24,7 @@ export default function StudentDetails({ student, classObj, onClose, onAccountCr
     ["Gender", student.gender],
     ["Date of birth", fmt(student.dateOfBirth)],
     ["Class", classLabel(classObj)],
-    ["Login", student.userId ? "Has a login" : "No login yet"],
+    ...(STUDENT_ACCESS_OPEN ? [["Login", student.userId ? "Has a login" : "No login yet"]] : []),
     ["Added", fmt(student.createdAt)],
   ];
 
@@ -46,14 +47,14 @@ export default function StudentDetails({ student, classObj, onClose, onAccountCr
       <dl className="details">
         {rows.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
       </dl>
-      {!student.userId && !student.email && onAccountCreated && (
+      {STUDENT_ACCESS_OPEN && !student.userId && !student.email && onAccountCreated && (
         <label className="field-stack">Email for the login
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@example.com" />
         </label>
       )}
       <p className="form-error" role="alert">{error}</p>
       <div className="actions">
-        {!student.userId && onAccountCreated && (
+        {STUDENT_ACCESS_OPEN && !student.userId && onAccountCreated && (
           <button className="btn btn--primary" onClick={createLogin} disabled={busy}>
             {busy ? "Creating..." : "Create login"}
           </button>

@@ -430,3 +430,5 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .conduct-table input.is-text { width: 160px; }
 .conduct-table input.invalid { border-color: var(--danger); }
 .class-master { font: inherit; padding: 6px 8px; border: 1px solid #cdd3df; border-radius: 8px; background: #fff; min-width: 180px; }
+
+.rc-term th.rc-left, .rc-term td.rc-left { width: 28%; }

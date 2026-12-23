@@ -55,8 +55,8 @@ export default function Results() {
         </p>
       )}
       {!loading && scheme && tab === "transcript" && (
-        <p className="notice notice--warn no-print" role="status">
-          Transcripts, and the students' own My results page, still use the earlier CA /40 + Exam /60 marks.
+        <p className="notice no-print" role="status">
+          Transcripts show the grading scheme marks for each term. Terms that only have earlier CA /40 + Exam /60 marks are shown in that form.
         </p>
       )}
 

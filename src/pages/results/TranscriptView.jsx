@@ -74,7 +74,9 @@ export default function TranscriptView({ data }) {
 
       {sessions.map((s) => (
         <section key={s.session} className="rc-session">
-          <h4 className="rc-session__title">Academic year {s.session}</h4>
+          <h4 className="rc-session__title">Academic year {s.session}
+            {(data.annual || []).filter((a) => a.session === s.session).map((a) => <span key={a.session}> · Annual average {show(a.average, 2)} / {a.outOf}</span>)}
+          </h4>
           {s.terms.map((t) => (t.system === "scheme" ? <SchemeTerm key={t.term} term={t} /> : (
             <table key={t.term} className="rc-table rc-term">
               <thead>

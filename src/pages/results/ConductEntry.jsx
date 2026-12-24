@@ -13,6 +13,7 @@ const FIELDS = [
   { key: "dismissal", label: "Dismissal", text: true },
 ];
 
+const granted = (v) => (v ? "yes" : "");
 const toText = (v) => (v === null || v === undefined ? "" : String(v));
 const invalid = (field, value) => !field.text && value.trim() !== ""
   && !(Number(value) >= 0 && Number(value) <= 10000 && (!field.whole || Number.isInteger(Number(value))));
@@ -54,7 +55,8 @@ export default function ConductEntry() {
         if (!live) return;
         setRows(sheet.rows.map((r) => {
           const values = Object.fromEntries(FIELDS.map((f) => [f.key, toText(r[f.key])]));
-          return { student: r.student, values, saved: values };
+          if (sheet.annual) values.promotionGranted = granted(r.promotionGranted);
+          return { student: r.student, values, saved: values, annual: sheet.annual, annualAverage: r.annualAverage, passed: r.passed };
         }));
       })
       .catch((e) => live && setError(getErrorMessage(e)))
@@ -62,7 +64,7 @@ export default function ConductEntry() {
     return () => { live = false; };
   }, [ready, classId, term, session]);
 
-  const isDirty = useCallback((r) => FIELDS.some((f) => r.values[f.key] !== r.saved[f.key]), []);
+  const isDirty = useCallback((r) => Object.keys(r.values).some((k) => r.values[k] !== r.saved[k]), []);
   const dirty = rows ? rows.filter(isDirty) : [];
   const hasInvalid = dirty.some((r) => FIELDS.some((f) => invalid(f, r.values[f.key])));
 
@@ -87,7 +89,10 @@ export default function ConductEntry() {
     try {
       await saveConduct({
         classId, term, session,
-        records: dirty.map((r) => ({ studentId: r.student.id, ...r.values })),
+        records: dirty.map((r) => {
+          const { promotionGranted, ...figures } = r.values;
+          return { studentId: r.student.id, ...figures, ...(r.annual ? { promotionGranted: promotionGranted === "yes" } : {}) };
+        }),
       });
       const sent = new Map(dirty.map((r) => [r.student.id, r.values]));
       setRows((list) => list && list.map((r) => (sent.has(r.student.id) ? { ...r, saved: sent.get(r.student.id) } : r)));
@@ -134,10 +139,15 @@ export default function ConductEntry() {
               <button className="btn btn--outline" onClick={markAllPresent} disabled={saving || unmarked === 0}>Mark all present</button>
               <span className="hint">Then change 0 to the number of times a student was absent, and save.</span>
             </div>
+            {rows[0].annual && (
+              <p className="hint">
+                Promote anyway only affects the Promotion page. The card still shows FAILED, so write “promoted on trial” on it by hand.
+              </p>
+            )}
             <div className="table-wrap">
               <table className="table conduct-table">
                 <thead>
-                  <tr><th>Student</th>{FIELDS.map((f) => <th key={f.key}>{f.label}</th>)}</tr>
+                  <tr><th>Student</th>{FIELDS.map((f) => <th key={f.key}>{f.label}</th>)}{rows[0].annual && <><th>Annual average</th><th>Promote anyway</th></>}</tr>
                 </thead>
                 <tbody>
                   {rows.map((r) => (
@@ -153,6 +163,18 @@ export default function ConductEntry() {
                             onChange={(e) => edit(r.student.id, f.key, e.target.value)} />
                         </td>
                       ))}
+                      {r.annual && (
+                        <>
+                          <td>{r.annualAverage === null ? "-" : r.annualAverage.toFixed(2)}</td>
+                          <td>
+                            {r.passed === true ? <span className="muted-line">Passed</span> : (
+                              <input type="checkbox" checked={r.values.promotionGranted === "yes"} disabled={saving}
+                                aria-label={`Promote ${r.student.firstName} ${r.student.lastName} anyway`}
+                                onChange={(e) => edit(r.student.id, "promotionGranted", granted(e.target.checked))} />
+                            )}
+                          </td>
+                        </>
+                      )}
                     </tr>
                   ))}
                 </tbody>

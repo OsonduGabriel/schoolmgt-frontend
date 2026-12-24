@@ -13,6 +13,7 @@ import AdminLayout from "./components/AdminLayout";
 import AdminDashboard from "./pages/admin/Dashboard";
 import Students from "./pages/admin/Students";
 import Classes from "./pages/admin/Classes";
+import Promotion from "./pages/admin/Promotion";
 import Subjects from "./pages/admin/Subjects";
 import Teachers from "./pages/admin/Teachers";
 import AdminAttendance from "./pages/admin/Attendance";
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="classes" element={<Classes />} />
+          <Route path="promotion" element={<Promotion />} />
           <Route path="subjects" element={<Subjects />} />
           <Route path="teachers" element={<Teachers />} />
           <Route path="students" element={<Students />} />

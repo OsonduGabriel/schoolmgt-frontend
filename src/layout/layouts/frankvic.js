@@ -32,7 +32,10 @@ export const FRANKVIC_LAYOUT = {
       type: "grid", gap: 4,
       cellStyle: { borders: "all", align: "center", valign: "middle", size: 11, bold: true, fill: "#d9d9d9", padding: "3px 6px" },
       cols: [{ w: 1 }],
-      rows: [{ cells: [{ text: "{{term.name|upper}} PROGRESS REPORT CARD" }] }],
+      rows: [
+        { showIf: "!annual", cells: [{ text: "{{term.name|upper}} PROGRESS REPORT CARD" }] },
+        { showIf: "annual", cells: [{ text: "ANNUAL REPORT CARD" }] },
+      ],
     },
     {
       type: "grid", gap: 4,
@@ -105,33 +108,72 @@ export const FRANKVIC_LAYOUT = {
       cellStyle: { borders: "all", align: "center", valign: "middle", padding: "2px 5px" },
       cols: [{ w: 28 }, { w: 22 }, { w: 28 }, { w: 22 }],
       rows: [
-        { style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "TERM'S RESULT SUMMARY", span: "all" }] },
-        { style: { fill: "#d9d9d9", bold: true }, cells: [{ text: "STUDENT'S RESULTS", span: 2 }, { text: "CLASS PROFILE", span: 2 }] },
-        { cells: [
+        { showIf: "!annual", style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "TERM'S RESULT SUMMARY", span: "all" }] },
+        { showIf: "!annual", style: { fill: "#d9d9d9", bold: true }, cells: [{ text: "STUDENT'S RESULTS", span: 2 }, { text: "CLASS PROFILE", span: 2 }] },
+        { showIf: "!annual", cells: [
           { text: "Class size", style: L }, { text: "{{summary.classSize}}", style: { bold: true } },
           { text: "% Passed", style: L }, { text: "{{profile.percentPassed|fixed:2|dash}}", style: { bold: true } },
         ] },
-        { cells: [
+        { showIf: "!annual", cells: [
           { text: "Total marks", style: L }, { text: "{{summary.grandTotal|fixed:2|dash}} / {{summary.maxTotal}}", style: { bold: true } },
           { text: "Class average", style: L }, { text: "{{profile.average|fixed:2|dash}}", style: { bold: true } },
         ] },
-        { cells: [
+        { showIf: "!annual", cells: [
           { text: "Average", style: L }, { text: "{{summary.average|fixed:2|dash}} / {{scheme.overallMax}}", style: { bold: true } },
           { text: "Highest average", style: L }, { text: "{{profile.highest|fixed:2|dash}}", style: { bold: true } },
         ] },
-        { cells: [
+        { showIf: "!annual", cells: [
           { text: "Position", style: L },
           { parts: [{ text: "{{summary.positionOrdinal|dash}}", inline: true, style: { size: 10.5 } }, { text: " of {{summary.classSize}}", inline: true, style: { bold: false, size: 8 } }], style: { bold: true } },
           { text: "Lowest average", style: L }, { text: "{{profile.lowest|fixed:2|dash}}", style: { bold: true } },
         ] },
-        { cells: [
+        { showIf: "!annual", cells: [
           { text: "Appreciation", style: L }, { text: "{{summary.appreciation}}", style: { bold: true } },
           { text: "Honour roll", style: L }, { text: "{{summary.honourRoll|yesno}}", style: { bold: true } },
         ] },
-        { cells: [
+        { showIf: "!annual", cells: [
           { parts: [{ text: "Passed in ", inline: true }, { text: "{{summary.passedSubjects}}/{{summary.subjectCount}}", inline: true, style: { bold: true } }, { text: " subjects", inline: true }], style: L },
           { text: "{{summary.passed|passfail}}", tone: "summary.passed", style: { bold: true, size: 11 } },
           { text: "Pass mark", style: L }, { text: "{{scheme.passMark}} / {{scheme.overallMax}}", style: { bold: true } },
+        ] },
+      ],
+    },
+    {
+      type: "grid", gap: 0,
+      cellStyle: { borders: "all", align: "center", valign: "middle", padding: "2px 5px" },
+      cols: [{ w: 20 }, { w: 12 }, { w: 20 }, { w: 12 }, { w: 24 }, { w: 12 }],
+      rows: [
+        { showIf: "annual", style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "TERM'S RESULT SUMMARY", span: "all" }] },
+        { showIf: "annual", style: { fill: "#d9d9d9", bold: true }, cells: [{ text: "STUDENT'S RESULTS", span: 4 }, { text: "CLASS PROFILE", span: 2 }] },
+        { showIf: "annual", cells: [
+          { text: "Class size", style: L }, { text: "{{summary.classSize}}", style: { bold: true } }, { text: "", span: 2 },
+          { text: "% Passed", style: L }, { text: "{{profile.percentPassed|fixed:2|dash}}", style: { bold: true } },
+        ] },
+        { showIf: "annual", cells: [
+          { text: "1st term average", style: L }, { text: "{{annual.term1Average|fixed:2|dash}}", style: { bold: true } },
+          { text: "1st term position", style: L }, { text: "{{annual.term1Position|dash}}" },
+          { text: "Class average", style: L }, { text: "{{profile.average|fixed:2|dash}}", style: { bold: true } },
+        ] },
+        { showIf: "annual", cells: [
+          { text: "2nd term average", style: L }, { text: "{{annual.term2Average|fixed:2|dash}}", style: { bold: true } },
+          { text: "2nd term position", style: L }, { text: "{{annual.term2Position|dash}}" },
+          { text: "Highest average", style: L }, { text: "{{profile.highest|fixed:2|dash}}", style: { bold: true } },
+        ] },
+        { showIf: "annual", cells: [
+          { text: "3rd term average", style: L }, { text: "{{annual.term3Average|fixed:2|dash}}", style: { bold: true } },
+          { text: "3rd term position", style: L }, { text: "{{annual.term3Position|dash}}" },
+          { text: "Lowest average", style: L }, { text: "{{profile.lowest|fixed:2|dash}}", style: { bold: true } },
+        ] },
+        { showIf: "annual", cells: [
+          { text: "Annual average", style: { align: "left", bold: true } }, { text: "{{annual.average|fixed:2|dash}}", style: { bold: true, size: 12 } },
+          { text: "Annual position", style: { align: "left", bold: true } }, { text: "{{annual.position|dash}}", style: { bold: true } },
+          { text: "Pass mark", style: L }, { text: "{{scheme.passMark}} / {{scheme.overallMax}}", style: { bold: true } },
+        ] },
+        { showIf: "annual", cells: [
+          { text: "Passed in {{summary.passedSubjects}}/{{summary.subjectCount}} subjects", style: L },
+          { text: "{{annual.appreciation}}", style: { bold: true } },
+          { text: "{{annual.decision}}", span: 2, tone: "annual.passed", style: { bold: true, size: 13 } },
+          { text: "Honour roll", style: L }, { text: "{{summary.honourRoll|yesno}}", style: { bold: true } },
         ] },
         { showIf: "summary.workHardIn", cells: [{ text: "Work hard in: {{summary.workHardIn|join}}", span: "all", style: { align: "left", bold: true } }] },
       ],

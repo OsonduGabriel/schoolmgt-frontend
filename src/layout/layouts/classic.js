@@ -123,6 +123,19 @@ export function buildClassicLayout({ name, withGrade }) {
       {
         type: "grid", gap: 8,
         cellStyle: { borders: "all", align: "center", size: 8.25, padding: "2px 4px" },
+        cols: [{ w: 1 }, { w: 1 }, { w: 1 }, { w: 1 }],
+        rows: [
+          { showIf: "annual", style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "ANNUAL RESULTS", span: "all" }] },
+          { showIf: "annual", cells: [{ text: "1st term average" }, { text: "{{annual.term1Average|fixed:2|dash}}", style: { bold: true } }, { text: "1st term position" }, { text: "{{annual.term1Position|dash}}", style: { bold: true } }] },
+          { showIf: "annual", cells: [{ text: "2nd term average" }, { text: "{{annual.term2Average|fixed:2|dash}}", style: { bold: true } }, { text: "2nd term position" }, { text: "{{annual.term2Position|dash}}", style: { bold: true } }] },
+          { showIf: "annual", cells: [{ text: "3rd term average" }, { text: "{{annual.term3Average|fixed:2|dash}}", style: { bold: true } }, { text: "3rd term position" }, { text: "{{annual.term3Position|dash}}", style: { bold: true } }] },
+          { showIf: "annual", cells: [{ text: "Annual average" }, { text: "{{annual.average|fixed:2|dash}}", style: { bold: true, size: 11 } }, { text: "Annual position" }, { text: "{{annual.position|dash}}", style: { bold: true } }] },
+          { showIf: "annual", cells: [{ text: "{{annual.decision}}", span: "all", tone: "annual.passed", style: { bold: true, size: 12 } }] },
+        ],
+      },
+      {
+        type: "grid", gap: 8,
+        cellStyle: { borders: "all", align: "center", size: 8.25, padding: "2px 4px" },
         cols: [{ w: 1 }, { w: 1 }, { w: 1 }, { w: 1 }, { w: 1 }],
         rows: [
           { style: { fill: "#a6a6a6", bold: true }, cells: [{ text: "DISCIPLINE", span: "all" }] },

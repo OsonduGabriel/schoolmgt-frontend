@@ -45,6 +45,12 @@ Pushing to `main` deploys. `vercel.json` sends every path to `index.html` so tha
 3. Admin, **Results > Term details**: place, date issued, resumption date.
 4. Admin, **Results > Report cards**: view and print one student or the whole class.
 
+**End of the school year**
+
+The third term card is the annual card. The annual average is the mean of the term averages the student has; 10.00 (the pass mark) or more shows PASSED, otherwise FAILED. The class master or admin can tick **Promote anyway** under **Results > Discipline & attendance** (Third Term). That moves the student up on the Promotion page only: the card still says FAILED, and "promoted on trial" is written on it by hand.
+
+After the last report cards, **Promotion**: choose the school year that ended, a class and the class it moves up to, mark who repeats or leave out, then **Promote**. Do each class once, in any order. **Undo** reverses a mistake. For the final year, make a class such as "Leavers 2026" and move them there. Do not move students by editing their records, because that keeps no record of the old year.
+
 The daily **Attendance** page is a separate register; its records are not added to the card.
 
 **Your own card design:** upload an Excel file under **Results > Card designs**, check the import notes, edit it if needed, then click **Use**.

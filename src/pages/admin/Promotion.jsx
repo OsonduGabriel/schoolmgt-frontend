@@ -106,15 +106,15 @@ export default function Promotion() {
         : (
           <>
             <div className="table-wrap">
-              <table className="table">
+              <table className="table stack">
                 <thead><tr><th>Student</th><th>Reg. no</th>{sheet.graded && <th>Annual average</th>}<th>Next year</th></tr></thead>
                 <tbody>
                   {sheet.students.map((s) => (
                     <tr key={s.id}>
                       <td>{s.lastName} {s.firstName}</td>
-                      <td>{s.admissionNumber}</td>
-                      {sheet.graded && <td>{s.annualAverage === null ? "-" : s.annualAverage.toFixed(2)}{s.granted ? " (promote anyway)" : ""}</td>}
-                      <td>
+                      <td data-label="Reg. no">{s.admissionNumber}</td>
+                      {sheet.graded && <td data-label="Annual average">{s.annualAverage === null ? "-" : s.annualAverage.toFixed(2)}{s.granted ? " (promote anyway)" : ""}</td>}
+                      <td data-label="Next year">
                         <select className="class-master" value={actionOf(s.id)} aria-label={`Next year for ${s.firstName} ${s.lastName}`}
                           onChange={(e) => setActions((a) => ({ ...a, [s.id]: e.target.value }))}>
                           {actionOf(s.id) === "" && <option value="">Choose</option>}

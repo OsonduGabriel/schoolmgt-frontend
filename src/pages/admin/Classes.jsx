@@ -107,7 +107,7 @@ export default function Classes() {
         <p className="state">{keyword ? "No classes match your search." : "No classes yet. Add the first one so you can assign students to it."}</p>
       ) : (
         <div className="table-wrap">
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr><th>Class</th><th>Class master</th><th>Students</th><th>Capacity</th><th>Actions</th></tr>
             </thead>
@@ -118,7 +118,7 @@ export default function Classes() {
                 return (
                   <tr key={c.id}>
                     <td>{classLabel(c)}</td>
-                    <td>
+                    <td data-label="Class master">
                       <select className="class-master" value={c.classMasterId || ""} disabled={savingMaster === c.id}
                         aria-label={`Class master of ${classLabel(c)}`}
                         onChange={(e) => chooseMaster(c, e.target.value)}>
@@ -126,8 +126,8 @@ export default function Classes() {
                         {teachers.map((t) => <option key={t.id} value={t.id}>{teacherName(t)}</option>)}
                       </select>
                     </td>
-                    <td>{count}{full ? " (full)" : ""}</td>
-                    <td>{c.capacity ?? "-"}</td>
+                    <td data-label="Students">{count}{full ? " (full)" : ""}</td>
+                    <td data-label="Capacity">{c.capacity ?? "-"}</td>
                     <td className="row-actions">
                       <button onClick={() => setModal({ type: "students", cls: c })}>Students</button>
                       <button onClick={() => setModal({ type: "edit", cls: c })}>Edit</button>

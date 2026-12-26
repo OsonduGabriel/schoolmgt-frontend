@@ -145,7 +145,7 @@ export default function ConductEntry() {
               </p>
             )}
             <div className="table-wrap">
-              <table className="table conduct-table">
+              <table className="table stack conduct-table">
                 <thead>
                   <tr><th>Student</th>{FIELDS.map((f) => <th key={f.key}>{f.label}</th>)}{rows[0].annual && <><th>Annual average</th><th>Promote anyway</th></>}</tr>
                 </thead>
@@ -154,7 +154,7 @@ export default function ConductEntry() {
                     <tr key={r.student.id}>
                       <td>{r.student.lastName} {r.student.firstName}<div className="muted-line">{r.student.admissionNumber}</div></td>
                       {FIELDS.map((f) => (
-                        <td key={f.key}>
+                        <td key={f.key} data-label={f.label}>
                           <input
                             className={(f.text ? "is-text" : "is-number") + (invalid(f, r.values[f.key]) ? " invalid" : "")}
                             inputMode={f.text ? "text" : "decimal"} maxLength={f.text ? 100 : 7}
@@ -165,8 +165,8 @@ export default function ConductEntry() {
                       ))}
                       {r.annual && (
                         <>
-                          <td>{r.annualAverage === null ? "-" : r.annualAverage.toFixed(2)}</td>
-                          <td>
+                          <td data-label="Annual average">{r.annualAverage === null ? "-" : r.annualAverage.toFixed(2)}</td>
+                          <td data-label="Promote anyway">
                             {r.passed === true ? <span className="muted-line">Passed</span> : (
                               <input type="checkbox" checked={r.values.promotionGranted === "yes"} disabled={saving}
                                 aria-label={`Promote ${r.student.firstName} ${r.student.lastName} anyway`}

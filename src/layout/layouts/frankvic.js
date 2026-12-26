@@ -39,27 +39,11 @@ export const FRANKVIC_LAYOUT = {
     {
       type: "grid", gap: 4,
       cellStyle: { borders: "all", align: "left", padding: "2px 5px" },
-      cols: [{ w: 16 }, { w: 27 }, { w: 10 }, { w: 15 }, { w: 15 }, { w: 17 }],
+      cols: [{ w: 13 }, { w: 27 }, { w: 14 }, { w: 14 }, { w: 14 }, { w: 18 }],
       rows: [
-        { cells: [
-          { text: "FULL NAMES", style: LABEL }, { text: "{{student.fullName}}", span: 3, style: { bold: true, upper: true } },
-          { text: "REG. NO", style: LABEL }, { text: "{{student.admissionNumber}}", style: { bold: true } },
-        ] },
-        { cells: [
-          { text: "DATE OF BIRTH", style: LABEL }, { text: "{{student.dateOfBirth|date}}" },
-          { text: "SEX", style: LABEL }, { text: "{{student.sex}}" },
-          { text: "CLASS", style: LABEL }, { text: "{{student.className}}", style: { bold: true } },
-        ] },
-        { cells: [
-          { text: "ACADEMIC YEAR", style: LABEL }, { text: "{{term.session}}" },
-          { text: "TERM", style: LABEL }, { text: "{{term.name}}" },
-          { text: "CLASS SIZE", style: LABEL }, { text: "{{summary.classSize}}" },
-        ] },
-        { cells: [
-          { text: "ROLL NO", style: LABEL }, { text: "{{student.rollNo}}" },
-          { text: "REPEATER", style: LABEL }, { text: "{{student.repeater|yesno}}" },
-          { text: "CLASS MASTER", style: LABEL }, { text: "{{student.classMaster}}" },
-        ] },
+        { cells: [{ text: "FULL NAMES", style: LABEL }, { text: "{{student.fullName}}", style: { bold: true, upper: true } }, { text: "DATE OF BIRTH", style: LABEL }, { text: "{{student.dateOfBirth|date}}" }, { text: "REG. NO", style: LABEL }, { text: "{{student.admissionNumber}}", style: { bold: true } }] },
+        { cells: [{ text: "CLASS", style: LABEL }, { text: "{{student.className}}", style: { bold: true } }, { text: "SEX", style: LABEL }, { text: "{{student.sex}}" }, { text: "ACADEMIC YEAR", style: LABEL }, { text: "{{term.session}}" }] },
+        { cells: [{ text: "ROLL NO", style: LABEL }, { text: "{{student.rollNo}}" }, { text: "REPEATER", style: LABEL }, { text: "{{student.repeater|yesno}}" }, { text: "CLASS MASTER", style: LABEL }, { text: "{{student.classMaster}}" }] },
       ],
     },
     {
@@ -126,15 +110,6 @@ export const FRANKVIC_LAYOUT = {
           { parts: [{ text: "{{summary.positionOrdinal|dash}}", inline: true, style: { size: 10.5 } }, { text: " of {{summary.classSize}}", inline: true, style: { bold: false, size: 8 } }], style: { bold: true } },
           { text: "Lowest average", style: L }, { text: "{{profile.lowest|fixed:2|dash}}", style: { bold: true } },
         ] },
-        { showIf: "!annual", cells: [
-          { text: "Appreciation", style: L }, { text: "{{summary.appreciation}}", style: { bold: true } },
-          { text: "Honour roll", style: L }, { text: "{{summary.honourRoll|yesno}}", style: { bold: true } },
-        ] },
-        { showIf: "!annual", cells: [
-          { parts: [{ text: "Passed in ", inline: true }, { text: "{{summary.passedSubjects}}/{{summary.subjectCount}}", inline: true, style: { bold: true } }, { text: " subjects", inline: true }], style: L },
-          { text: "{{summary.passed|passfail}}", tone: "summary.passed", style: { bold: true, size: 11 } },
-          { text: "Pass mark", style: L }, { text: "{{scheme.passMark}} / {{scheme.overallMax}}", style: { bold: true } },
-        ] },
       ],
     },
     {
@@ -168,13 +143,6 @@ export const FRANKVIC_LAYOUT = {
           { text: "Annual position", style: { align: "left", bold: true } }, { text: "{{annual.position|dash}}", style: { bold: true } },
           { text: "Pass mark", style: L }, { text: "{{scheme.passMark}} / {{scheme.overallMax}}", style: { bold: true } },
         ] },
-        { showIf: "annual", cells: [
-          { text: "Passed in {{summary.passedSubjects}}/{{summary.subjectCount}} subjects", style: L },
-          { text: "{{annual.appreciation}}", style: { bold: true } },
-          { text: "{{annual.decision}}", span: 2, tone: "annual.passed", style: { bold: true, size: 13 } },
-          { text: "Honour roll", style: L }, { text: "{{summary.honourRoll|yesno}}", style: { bold: true } },
-        ] },
-        { showIf: "summary.workHardIn", cells: [{ text: "Work hard in: {{summary.workHardIn|join}}", span: "all", style: { align: "left", bold: true } }] },
       ],
     },
     {
@@ -201,29 +169,33 @@ export const FRANKVIC_LAYOUT = {
     },
     {
       type: "grid", gap: 6,
-      cellStyle: { borders: "all", align: "center", size: 8.5, padding: "3px 6px" },
-      cols: [{ w: 1 }, { w: 1 }],
+      cellStyle: { borders: "all", align: "center", valign: "top", size: 8.5, padding: "3px 6px" },
+      cols: [{ w: 30 }, { w: 40 }, { w: 30 }],
       rows: [
-        { style: { fill: "#d9d9d9", bold: true }, cells: [{ text: "CLASS COUNCIL DECISION", span: "all" }] },
-        { height: 84, cells: [
-          { style: { align: "left", valign: "top", padding: "5px 8px" }, parts: [
-            { text: "Class teacher's remark", style: { bold: true, upper: true, size: 7.5, color: "#333" } },
-            { text: "{{remarks.teacher}}", style: { size: 9, minHeight: 34, marginTop: 3 } },
-            { text: "Class teacher's signature", style: { size: 7.5, color: "#333", align: "center", borders: { top: true }, marginTop: 14 } },
+        { style: { fill: "#d9d9d9", bold: true }, cells: [{ text: "CLASS COUNCIL DECISION", span: 2 }, { text: "PRINCIPAL'S SIGNATURE" }] },
+        { height: 62, cells: [
+          { parts: [
+            { text: "Passed in {{summary.passedSubjects}}/{{summary.subjectCount}} subjects" },
+            { text: "{{summary.appreciation}}", showIf: "!annual", style: { bold: true, size: 11, marginTop: 4 } },
+            { text: "{{annual.appreciation}}", showIf: "annual", style: { bold: true, size: 11, marginTop: 4 } },
+            { text: "Honour Roll: {{summary.honourRoll|yesno}}", style: { marginTop: 4 } },
           ] },
-          { style: { align: "left", valign: "top", padding: "5px 8px" }, parts: [
-            { text: "Principal's remark", style: { bold: true, upper: true, size: 7.5, color: "#333" } },
-            { text: "{{remarks.principal}}", style: { size: 9, minHeight: 34, marginTop: 3 } },
-            { text: "Principal's signature", style: { size: 7.5, color: "#333", align: "center", borders: { top: true }, marginTop: 14 } },
+          { rowSpan: 2, style: { align: "left" }, parts: [
+            { text: "Work hard in: {{summary.workHardIn|join}}", showIf: "summary.workHardIn", style: { bold: true, align: "center" } },
+            { text: "Class teacher's remark", style: { bold: true, upper: true, size: 7.5, color: "#333", marginTop: 6 } },
+            { text: "{{remarks.teacher}}", style: { size: 9, minHeight: 22, marginTop: 3 } },
+            { text: "Class teacher's signature", style: { size: 7.5, color: "#333", align: "center", borders: { top: true }, marginTop: 12 } },
           ] },
-        ] },
-        { cells: [
-          { text: "School resumes on: {{term.resumesOn|date}}", style: L },
-          { style: L, parts: [
+          { rowSpan: 2, parts: [
             { text: "Done in {{term.issuedAt}}, on {{term.issuedOn|date}}", showIf: "term.issuedAt" },
             { text: "Issued on {{term.issuedOn|date}}", showIf: "!term.issuedAt" },
+            { text: "THE PRINCIPAL", style: { bold: true, marginTop: 4 } },
+            { text: "{{remarks.principal}}", style: { size: 9, minHeight: 40, marginTop: 4 } },
           ] },
         ] },
+        { showIf: "!annual", height: 22, cells: [{ text: "{{summary.passed|passfail}}", tone: "summary.passed", style: { bold: true, size: 14, valign: "middle" } }] },
+        { showIf: "annual", height: 22, cells: [{ text: "{{annual.decision}}", tone: "annual.passed", style: { bold: true, size: 14, valign: "middle" } }] },
+        { cells: [{ text: "School resumes on: {{term.resumesOn|date}}", span: "all", style: { align: "left" } }] },
       ],
     },
     { type: "text", gap: 4, text: "This report card is issued without cancellation.", style: { align: "center", italic: true, size: 7.5 } },

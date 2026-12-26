@@ -32,6 +32,8 @@ Pushing to `main` deploys. `vercel.json` sends every path to `index.html` so tha
 
 **School admin, first setup**
 
+Open **School profile** first: motto, address, telephone, email and logo appear at the top of every report card.
+
 1. **Classes** and **Subjects**: add them.
 2. **Teachers**: add each with their subjects and classes. The password is shown once.
 3. **Classes**: choose each class master.

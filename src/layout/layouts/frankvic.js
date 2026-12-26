@@ -18,13 +18,12 @@ export const FRANKVIC_LAYOUT = {
       cellStyle: { align: "center", valign: "middle", size: 8, bold: true, upper: true },
       cols: [{ w: 34 }, { w: 32 }, { w: 34 }],
       rows: [
-        { height: 56, cells: [
-          { text: "REPUBLIC OF CAMEROON\nMINISTRY OF SECONDARY EDUCATION" },
-          { image: "images.logo", imageHeight: 54 },
-          { text: "REPUBLIQUE DU CAMEROUN\nMINISTERE DES ENSEIGNEMENTS SECONDAIRES" },
+        { height: 64, cells: [
+          { text: "REPUBLIC OF CAMEROON\nMINISTRY OF SECONDARY EDUCATION\n{{school.name}}\n{{school.contact}}" },
+          { image: "images.logo", imageHeight: 62 },
+          { text: "REPUBLIQUE DU CAMEROUN\nMINISTERE DES ENSEIGNEMENTS SECONDAIRES\n{{school.name}}\n{{school.contact}}" },
         ] },
-        { cells: [{ text: "{{school.name}}", span: "all", style: { size: 13 } }] },
-        { cells: [{ text: "{{school.contact}}", span: "all", style: { size: 8, bold: false } }] },
+        { showIf: "school.motto", cells: [{ text: "Motto: {{school.motto}}", span: "all", style: { size: 8, upper: false } }] },
       ],
     },
     { type: "rule", gap: 4, thickness: 2 },

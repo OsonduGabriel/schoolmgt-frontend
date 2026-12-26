@@ -1,10 +1,10 @@
 # PandaEdu web app
 
-Frontend of PandaEdu, a school record system for several schools. React 18, Vite 5, React Router 6, Axios and plain CSS. The API is in the `schoolmgt-backend` repository.
+Frontend of PandaEdu, a school record system for several schools. React 18, Vite 5, React Router 7, Axios and plain CSS. The API is in the `schoolmgt-backend` repository.
 
 ## Run it locally
 
-1. `npm install`
+1. Install Node.js 20 or newer, then `npm install`
 2. Copy `.env.example` to `.env` and set `VITE_API_URL`. The example points at the live server; for local work use `http://localhost:3000/api/v1`.
 3. `npm run dev`, then open http://localhost:5173
 

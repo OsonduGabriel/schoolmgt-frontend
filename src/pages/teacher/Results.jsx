@@ -3,11 +3,13 @@ import MarksEntry from "../results/MarksEntry";
 import SchemeMarksEntry from "../results/SchemeMarksEntry";
 import RemarksEntry from "../results/RemarksEntry";
 import ConductEntry from "../results/ConductEntry";
+import SubjectAnalysis from "../results/SubjectAnalysis";
 import useScheme from "../../hooks/useScheme";
 
 const TABS = [
   { id: "entry", label: "Enter marks" },
   { id: "remarks", label: "Remarks" },
+  { id: "analysis", label: "Subject analysis" },
   { id: "conduct", label: "Discipline & attendance" },
 ];
 
@@ -32,6 +34,7 @@ export default function TeacherResults() {
         : scheme ? <SchemeMarksEntry mode="teacher" /> : <MarksEntry mode="teacher" />)}
       {tab === "remarks" && <RemarksEntry mode="teacher" />}
       {tab === "conduct" && <ConductEntry />}
+      {tab === "analysis" && <SubjectAnalysis />}
     </div>
   );
 }

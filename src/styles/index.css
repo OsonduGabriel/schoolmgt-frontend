@@ -457,3 +457,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 640px) { .table.stack .sa-detail .table thead { display: table-header-group; } .table.stack .sa-detail .table tr { display: table-row; } .table.stack .sa-detail .table td { display: table-cell; width: auto; } .table.stack .sa-detail .table { display: table; } .table.stack .sa-detail tbody { display: table-row-group; } }
 @media print { .sa-bar { display: none; } }
 .sa-detail { font-weight: 400; }
+.sa-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; }
+/* the generic .stack layout must not apply to tables on wide screens */
+@media (min-width: 641px) { .table.stack { display: table; } }

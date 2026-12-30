@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getSchool, saveSchool } from "../../api/schoolApi";
 import { listAssets, uploadAsset, fetchAssetUrl, MAX_IMAGE_BYTES } from "../../api/assetApi";
 import { getErrorMessage } from "../../api/api";
+import CardTemplates from "../results/CardTemplates";
 
 const FIELDS = [
   { key: "motto", label: "Motto", max: 150 },
@@ -10,8 +11,14 @@ const FIELDS = [
   { key: "email", label: "Email", max: 150, type: "email" },
 ];
 
-// What the top of the report card says about the school.
+const TABS = [
+  { id: "details", label: "Details" },
+  { id: "designs", label: "Card designs" },
+];
+
+// What the top of the report card says about the school, and how the card is designed.
 export default function SchoolProfile() {
+  const [tab, setTab] = useState("details");
   const [school, setSchool] = useState(null);
   const [form, setForm] = useState({});
   const [logo, setLogo] = useState("");
@@ -31,8 +38,12 @@ export default function SchoolProfile() {
 
   useEffect(() => {
     getSchool().then(fill).catch((e) => setError(getErrorMessage(e)));
-    loadLogo().catch((e) => setError(getErrorMessage(e)));
   }, []);
+
+  // read again on returning to Details: the logo can also be changed under Card designs
+  useEffect(() => {
+    if (tab === "details") loadLogo().catch((e) => setError(getErrorMessage(e)));
+  }, [tab]);
 
   async function run(work, done) {
     setBusy(true);
@@ -66,7 +77,17 @@ export default function SchoolProfile() {
 
   return (
     <div className="card pad">
-      <div className="page-head"><h2>School profile</h2></div>
+      <div className="page-head no-print"><h2>School profile</h2></div>
+      <div className="tabs no-print" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id}
+            className={"tab" + (tab === t.id ? " is-active" : "")} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tab === "designs" ? <CardTemplates /> : (
+      <>
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
       {!school ? (!error && <p className="state">Loading...</p>) : (
@@ -89,6 +110,8 @@ export default function SchoolProfile() {
             <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" onChange={chooseLogo} disabled={busy} />
           </label></p>
         </>
+      )}
+      </>
       )}
     </div>
   );

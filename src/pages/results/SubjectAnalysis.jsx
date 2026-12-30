@@ -5,19 +5,11 @@ import { getSubjectAnalysis } from "../../api/analysisApi";
 import { TERMS, currentSession, isValidSession } from "../../api/resultApi";
 import { getErrorMessage } from "../../api/api";
 import TermSession from "./TermSession";
+import SchoolOverview from "./SchoolOverview";
+import PassBar from "./PassBar";
 
 const show = (v, suffix = "") => (v === null || v === undefined ? "-" : `${v}${suffix}`);
 const signed = (v) => (v === null ? "-" : v > 0 ? `▲ ${v}` : v < 0 ? `▼ ${-v}` : "0");
-
-function PassBar({ value }) {
-  if (value === null) return "-";
-  return (
-    <span className="sa-rate">
-      <span className="sa-bar"><span style={{ width: `${value}%` }} className={value < 50 ? "is-low" : ""} /></span>
-      {value}%
-    </span>
-  );
-}
 
 function Detail({ subject: s, max }) {
   const g = (x) => (x.sat ? `${x.passed} of ${x.sat} passed (${x.passRate}%), ${x.failed} failed (${x.failRate}%)` : "no marks");
@@ -48,11 +40,8 @@ function Detail({ subject: s, max }) {
 
 // How each subject of a class is doing. The server lists only the classes this person may
 // see (all for an admin, their own for a class master) and calculates every figure.
-export default function SubjectAnalysis() {
+function ClassAnalysis({ classId, setClassId, term, setTerm, session, setSession }) {
   const [classes, setClasses] = useState(null);
-  const [classId, setClassId] = useState("");
-  const [term, setTerm] = useState(TERMS[0]);
-  const [session, setSession] = useState(currentSession());
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -164,6 +153,32 @@ export default function SubjectAnalysis() {
             </div>
           </>
         )}
+    </div>
+  );
+}
+
+// One class (admin or its class master), or the whole school (admin). The choice of class,
+// term and session is kept here so a row of the overview can open that class.
+export default function SubjectAnalysis({ admin = false }) {
+  const [school, setSchool] = useState(false);
+  const [classId, setClassId] = useState("");
+  const [term, setTerm] = useState(TERMS[0]);
+  const [session, setSession] = useState(currentSession());
+  const shared = { term, setTerm, session, setSession };
+
+  return (
+    <div>
+      {admin && (
+        <div className="toolbar no-print">
+          {[[false, "One class"], [true, "Whole school"]].map(([value, label]) => (
+            <button key={label} aria-pressed={school === value} onClick={() => setSchool(value)}
+              className={"btn btn--sm " + (school === value ? "btn--primary" : "btn--outline")}>{label}</button>
+          ))}
+        </div>
+      )}
+      {school
+        ? <SchoolOverview {...shared} onOpenClass={(id) => { setClassId(id); setSchool(false); }} />
+        : <ClassAnalysis {...shared} classId={classId} setClassId={setClassId} />}
     </div>
   );
 }

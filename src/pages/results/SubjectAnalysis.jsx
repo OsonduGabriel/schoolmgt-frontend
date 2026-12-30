@@ -20,13 +20,13 @@ function PassBar({ value }) {
 }
 
 function Detail({ subject: s, max }) {
-  const g = (x) => (x.sat ? `${x.passed} of ${x.sat} passed (${x.passRate}%)` : "no marks");
+  const g = (x) => (x.sat ? `${x.passed} of ${x.sat} passed (${x.passRate}%), ${x.failed} failed (${x.failRate}%)` : "no marks");
   return (
     <div className="sa-detail">
       <p><strong>Boys:</strong> {g(s.male)}. <strong>Girls:</strong> {g(s.female)}.</p>
       <p><strong>Highest / lowest:</strong> {show(s.highest)} / {show(s.lowest)} out of {max}.</p>
       <p><strong>By assessment:</strong> {s.assessments.map((a) => `${a.key} ${show(a.average)} /${a.maxScore} (${a.entered} entered)`).join(", ")}.</p>
-      <p><strong>By term:</strong> {s.trend.map((t) => `${t.term.split(" ")[0]} ${show(t.average)}${t.passRate === null ? "" : ` (${t.passRate}% passed)`}`).join(", ")}.</p>
+      <p><strong>By term:</strong> {s.trend.map((t) => `${t.term.split(" ")[0]} ${show(t.average)}${t.passRate === null ? "" : ` (${t.passRate}% passed, ${t.failRate}% failed)`}`).join(", ")}.</p>
       <p><strong>Remarks:</strong> {s.bands.map((b) => `${b.label} ${b.count}`).join(", ")}.</p>
       <div className="table-wrap">
         <table className="table">
@@ -133,7 +133,7 @@ export default function SubjectAnalysis() {
                 <thead>
                   <tr>
                     <th>Subject</th><th>Coef</th><th>With marks</th><th>Average /{data.subjectMax}</th>
-                    <th>Passed</th><th>Pass rate</th><th>Since last term</th><th className="no-print" />
+                    <th>Passed</th><th>Pass rate</th><th>Failed</th><th>Fail rate</th><th>Since last term</th><th className="no-print" />
                   </tr>
                 </thead>
                 <tbody>
@@ -146,6 +146,8 @@ export default function SubjectAnalysis() {
                         <td data-label="Average">{show(s.average)}</td>
                         <td data-label="Passed">{s.sat ? s.passed : "-"}</td>
                         <td data-label="Pass rate"><PassBar value={s.passRate} /></td>
+                        <td data-label="Failed">{s.sat ? s.failed : "-"}</td>
+                        <td data-label="Fail rate">{show(s.failRate, "%")}</td>
                         <td data-label="Since last term">{signed(s.change)}</td>
                         <td className="no-print">
                           <button className="btn btn--outline btn--sm" aria-expanded={open === s.subjectId}
@@ -154,7 +156,7 @@ export default function SubjectAnalysis() {
                           </button>
                         </td>
                       </tr>
-                      {open === s.subjectId && <tr><td colSpan={8}><Detail subject={s} max={data.subjectMax} /></td></tr>}
+                      {open === s.subjectId && <tr><td colSpan={10}><Detail subject={s} max={data.subjectMax} /></td></tr>}
                     </Fragment>
                   ))}
                 </tbody>

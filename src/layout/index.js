@@ -1,11 +1,8 @@
-import { LEGACY_LAYOUT, STANDARD_LAYOUT } from "./layouts/classic.js";
-import { FRANKVIC_LAYOUT } from "./layouts/frankvic.js";
+import { LEGACY_LAYOUT } from "./layouts/classic.js";
+import { GALLERY } from "./layouts/gallery.js";
 
 // Built-in designs. Uploaded Excel templates (a later step) will be stored per school in the same JSON shape.
-export const BUILT_IN_LAYOUTS = [
-  { id: "frankvic", label: "Sequences, coefficients and groups (Frankvic style)", layout: FRANKVIC_LAYOUT },
-  { id: "standard", label: "Standard (scores, total and remark)", layout: STANDARD_LAYOUT },
-];
+export const BUILT_IN_LAYOUTS = GALLERY;
 
 export const LEGACY = LEGACY_LAYOUT;
 

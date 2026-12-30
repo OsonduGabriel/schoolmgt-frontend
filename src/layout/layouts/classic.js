@@ -113,7 +113,7 @@ export function buildClassicLayout({ name, withGrade }) {
           { cells: [
             { text: "Position", style: LABEL },
             { parts: [{ text: "{{summary.positionOrdinal}}", inline: true, style: { size: 10.5 } }, { text: " of {{summary.classSize}}", inline: true, style: { bold: false, size: 8.25 } }], style: VALUE },
-            { text: "Pass mark: {{scheme.passMark}}%", span: 2, rowSpan: 2, style: { size: 8.25, color: "#333" } },
+            { text: withGrade ? "Pass mark: {{scheme.passMark}}%" : "Pass mark: {{scheme.passMark}} / {{scheme.overallMax}}", span: 2, rowSpan: 2, style: { size: 8.25, color: "#333" } },
           ] },
           { cells: [
             { text: withGrade ? "Grade" : "Appreciation", style: LABEL }, { text: "{{summary.appreciation}}", style: VALUE },

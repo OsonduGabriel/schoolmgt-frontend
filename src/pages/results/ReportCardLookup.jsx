@@ -12,6 +12,7 @@ import LayoutRenderer from "../../layout/LayoutRenderer.jsx";
 import { BUILT_IN_LAYOUTS, layoutById, defaultLayoutId } from "../../layout/index.js";
 import { listTemplates, getTemplate } from "../../api/templateApi";
 import useCardImages from "../../hooks/useCardImages";
+import { getSchool } from "../../api/schoolApi";
 
 // Admin: pick a class, a student, a term and a session, and view / print the report card.
 // A school with a grading scheme gets cards drawn from the scheme (sequences, coefficients, groups)
@@ -36,8 +37,10 @@ export default function ReportCardLookup() {
 
   // uploaded Excel designs; the one in use is the default
   useEffect(() => { listTemplates().then(setTemplates).catch(() => {}); }, []);
+  const [schoolDesign, setSchoolDesign] = useState(""); // the ready-made template the school chose
+  useEffect(() => { getSchool().then((s) => setSchoolDesign(s.cardDesign || "")).catch(() => {}); }, []);
   const activeTpl = templates.find((t) => t.isActive);
-  const designId = design || (activeTpl ? `tpl:${activeTpl.id}` : defaultLayoutId(scheme));
+  const designId = design || (activeTpl ? `tpl:${activeTpl.id}` : layoutById(schoolDesign) ? schoolDesign : defaultLayoutId(scheme));
   const tplId = designId.startsWith("tpl:") ? designId.slice(4) : null;
   useEffect(() => {
     let alive = true;

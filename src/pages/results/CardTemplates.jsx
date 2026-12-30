@@ -7,6 +7,7 @@ import { listAssets, uploadAsset, deleteAsset, ASSET_KINDS, MAX_IMAGE_BYTES, fet
 import { getErrorMessage } from "../../api/api";
 import ConfirmModal from "../../components/ConfirmModal";
 import CardDesigner from "./CardDesigner";
+import TemplateGallery from "./TemplateGallery";
 
 function Pictures() {
   const [assets, setAssets] = useState([]);
@@ -107,6 +108,8 @@ export default function CardTemplates() {
 
   return (
     <div>
+      <TemplateGallery uploadedInUse={list.some((t) => t.isActive)} onChosen={load} />
+      <h3>Your own Excel card</h3>
       <p className="hint">
         Upload your school's report card as an Excel file (.xlsx or .xlsm). PandaEdu copies its layout, texts, colours and pictures, then fills the cards with real marks. The Excel file itself is never filled in and macros are never run.
       </p>
